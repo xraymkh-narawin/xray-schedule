@@ -1,0 +1,2107 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แผนกรังสีวิทยา โรงพยาบาลมะขาม จังหวัดจันทบุรี - ระบบตารางเวร</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg: #0f1117;
+  --bg2: #161b27;
+  --bg3: #1e2535;
+  --border: #2a3349;
+  --text: #e2e8f5;
+  --text2: #8892aa;
+  --text3: #555f77;
+  --accent: #4f8ef7;
+  --accent2: #38bdf8;
+  --green: #34d399;
+  --red: #f87171;
+  --amber: #fbbf24;
+  --purple: #a78bfa;
+  --shift-d: #6366f1;
+  --shift-c: #10b981;
+  --shift-b: #f59e0b;
+  --shift-dc: #8b5cf6;
+  --shift-cb: #06b6d4;
+  --shift-x: #374151;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Sarabun', sans-serif; background: var(--bg); color: var(--text); height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+
+/* NAV */
+.nav { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; align-items: center; gap: 0; height: 52px; flex-shrink: 0; }
+.nav-title { font-size: 14px; font-weight: 600; color: var(--accent); letter-spacing: 0.5px; margin-right: 32px; white-space: nowrap; }
+.nav-tabs { display: flex; gap: 0; }
+.nav-tab { padding: 0 18px; height: 52px; display: flex; align-items: center; font-size: 13px; cursor: pointer; color: var(--text2); border-bottom: 2px solid transparent; transition: all .2s; white-space: nowrap; }
+.nav-tab:hover { color: var(--text); }
+.nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* PAGES */
+.page { display: none; padding: 12px 16px; flex: 1; overflow: hidden; flex-direction: column; }
+.page.active { display: flex; overflow: hidden; }
+#page-holidays.active, #page-year.active, #page-verify.active { overflow-y: auto; }
+
+/* CARDS */
+.card { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin-bottom: 8px; }
+.card.flex-fill { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-height: 0; }
+.card-title { font-size: 11px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; flex-shrink: 0; }
+
+/* STATS ROW */
+.stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px; margin-bottom: 6px; flex-shrink: 0; }
+.stat-card { background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; padding: 7px 10px; }
+.stat-label { font-size: 10px; color: var(--text3); margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.5px; }
+.stat-value { font-size: 18px; font-weight: 700; font-family: 'IBM Plex Mono', monospace; }
+.stat-sub { font-size: 10px; color: var(--text3); margin-top: 1px; }
+
+/* CONTROLS */
+.controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; flex-shrink: 0; }
+select, input { background: var(--bg3); border: 1px solid var(--border); color: var(--text); padding: 5px 10px; border-radius: 6px; font-family: 'Sarabun', sans-serif; font-size: 12px; outline: none; cursor: pointer; }
+select:focus, input:focus { border-color: var(--accent); }
+.btn { padding: 5px 12px; border-radius: 6px; border: none; cursor: pointer; font-family: 'Sarabun', sans-serif; font-size: 12px; font-weight: 500; transition: all .15s; }
+.btn-primary { background: var(--accent); color: white; }
+.btn-primary:hover { background: #3b7de8; }
+.btn-success { background: var(--green); color: #0d3320; }
+.btn-success:hover { opacity: .9; }
+.btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text2); }
+.btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+.btn-danger { background: transparent; border: 1px solid var(--red); color: var(--red); }
+.btn-danger:hover { background: rgba(248,113,113,0.1); }
+
+/* CALENDAR TABLE */
+.cal-wrap { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+.cal-table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+.cal-table th { background: var(--bg3); color: var(--text3); padding: 3px 1px; text-align: center; border: 1px solid var(--border); font-weight: 500; white-space: nowrap; overflow: hidden; }
+.cal-table td { border: 1px solid var(--border); padding: 2px 1px; text-align: center; vertical-align: middle; overflow: hidden; }
+.cal-table .day-num { font-size: 10px; color: var(--text3); font-family: 'IBM Plex Mono', monospace; }
+.cal-table .day-name { font-size: 9px; color: var(--text3); }
+.col-holiday { background: rgba(251,146,60,0.1); border-left: 1px solid rgba(251,146,60,0.25) !important; border-right: 1px solid rgba(251,146,60,0.25) !important; }
+.col-holiday-th { background: rgba(251,146,60,0.2) !important; border-left: 1px solid rgba(251,146,60,0.4) !important; border-right: 1px solid rgba(251,146,60,0.4) !important; }
+.col-ok { background: rgba(52,211,153,0.04); }
+.col-err { background: rgba(248,113,113,0.06); }
+.th-hol-num { font-size: 11px; font-weight: 700; color: #fb923c; font-family: 'IBM Plex Mono', monospace; }
+.th-hol-dow { font-size: 9px; color: #fb923c; font-weight: 600; }
+.th-hol-name { font-size: 8px; color: #fdba74; margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 40px; }
+
+/* SHIFT BADGES */
+.badge { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 600; font-family: 'IBM Plex Mono', monospace; }
+.badge-d  { background: rgba(99,102,241,0.2); color: #a5b4fc; }
+.badge-c  { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+.badge-b  { background: rgba(245,158,11,0.2); color: #fcd34d; }
+.badge-dc { background: rgba(139,92,246,0.25); color: #c4b5fd; }
+.badge-cb { background: rgba(6,182,212,0.2); color: #67e8f9; }
+.badge-x  { background: rgba(55,65,81,0.5); color: #4b5563; }
+.badge-hol{ background: rgba(251,146,60,0.2); color: #fb923c; font-weight:700; }
+
+/* STATUS icons */
+.ok { color: var(--green); } .err { color: var(--red); } .warn { color: var(--amber); }
+
+@keyframes swap-blink {
+  0%,100% { background:rgba(79,142,247,0.25);box-shadow:0 0 6px rgba(79,142,247,0.5); }
+  50%      { background:rgba(79,142,247,0.05);box-shadow:none; }
+}
+@keyframes cell-changed-blink {
+  0%,100% { background:rgba(79,142,247,0.22);box-shadow:inset 0 0 0 1px rgba(79,142,247,0.6); }
+  50%      { background:rgba(79,142,247,0.06);box-shadow:none; }
+}
+.cell-changed { animation:cell-changed-blink 1.4s ease-in-out infinite; }
+@keyframes absent-pulse {
+  0%,100% { background:rgba(248,113,113,0.25); }
+  50%      { background:rgba(248,113,113,0.08); }
+}
+.cell-can-sub { animation:swap-blink 1.2s ease-in-out infinite;border:1px solid rgba(79,142,247,0.6)!important;border-radius:4px; }
+.cell-absent  { animation:absent-pulse 1.2s ease-in-out infinite;border:1px solid rgba(248,113,113,0.5)!important;border-radius:4px; }
+.sub-person-btn { display:inline-flex;align-items:center;gap:4px;border-radius:5px;padding:3px 8px;font-size:11px;cursor:pointer;transition:all 0.15s;margin:2px;user-select:none; }
+.sub-person-btn:hover { opacity:0.8;transform:scale(1.02); }
+/* SWAP PAGE */
+.rule-chip { background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12px; }
+
+@keyframes swap-blink {
+  0%,100% { background: rgba(79,142,247,0.25); box-shadow: 0 0 6px rgba(79,142,247,0.5); }
+  50%      { background: rgba(79,142,247,0.05); box-shadow: none; }
+}
+@keyframes absent-pulse {
+  0%,100% { background: rgba(248,113,113,0.25); }
+  50%      { background: rgba(248,113,113,0.08); }
+}
+.cell-can-sub   { animation: swap-blink 1.2s ease-in-out infinite; border: 1px solid rgba(79,142,247,0.6) !important; border-radius: 4px; cursor: default; }
+.cell-absent    { animation: absent-pulse 1.2s ease-in-out infinite; border: 1px solid rgba(248,113,113,0.5) !important; border-radius: 4px; }
+.sim-table      { border-collapse: collapse; width: 100%; table-layout: fixed; font-size: 10px; }
+.sim-table th   { background: var(--bg3); color: var(--text3); padding: 3px 2px; text-align: center; border: 1px solid var(--border); white-space: nowrap; overflow: hidden; font-size: 10px; }
+.sim-table td   { border: 1px solid var(--border); padding: 2px 1px; text-align: center; vertical-align: middle; }
+.sim-hol-th     { background: rgba(251,146,60,0.22) !important; color: #fb923c !important; }
+.sim-hol-td     { background: rgba(251,146,60,0.08); }
+.rule-chip .rc-name { font-weight: 600; color: var(--accent); }
+.rule-chip .rc-date { font-family: 'IBM Plex Mono',monospace; font-size: 11px; color: var(--text2); margin: 2px 0; }
+.rule-chip .rc-reason { font-size: 11px; color: var(--text3); }
+.rule-chip .rc-remove { float:right; cursor:pointer; color:var(--red); font-size:16px; line-height:1; margin-top:-2px; }
+.swap-table { border-collapse: collapse; width: 100%; font-size: 11px; }
+.swap-table th { background: var(--bg3); color: var(--text3); padding: 6px 8px; text-align: left; border: 1px solid var(--border); font-size: 11px; }
+.swap-table td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+.swap-table tr:hover td { background: rgba(255,255,255,0.02); }
+.sub-person { display: inline-flex; align-items: center; gap: 4px; background: rgba(79,142,247,0.15); border: 1px solid rgba(79,142,247,0.3); border-radius: 4px; padding: 2px 6px; font-size: 11px; color: var(--accent); margin: 2px; }
+.sub-none { color: var(--red); font-size: 11px; }
+.sub-conflict { font-size: 10px; color: var(--text3); margin-top: 2px; }
+
+/* VERIFY TABLE */
+.verify-table { border-collapse: collapse; width: 100%; font-size: 12px; }
+.verify-table th { background: var(--bg3); color: var(--text3); padding: 8px 10px; text-align: center; border: 1px solid var(--border); font-size: 11px; }
+.verify-table td { border: 1px solid var(--border); padding: 7px 10px; text-align: center; }
+.verify-table tr:hover td { background: rgba(255,255,255,0.02); }
+.v-ok td { }
+.v-err td:first-child { border-left: 3px solid var(--red); }
+.v-hol { background: rgba(251,146,60,0.07); border-left: 3px solid rgba(251,146,60,0.5) !important; }
+.v-hol td:first-child { border-left: 3px solid rgba(251,146,60,0.6) !important; }
+.note-issues { font-size: 10px; color: var(--red); text-align: left; }
+
+/* HOLIDAY MANAGER */
+.hol-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.hol-chip { background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; padding: 5px 10px; font-size: 12px; display: flex; align-items: center; gap: 6px; }
+.hol-chip .remove { cursor: pointer; color: var(--red); font-size: 14px; line-height: 1; }
+.hol-chip .remove:hover { opacity: .7; }
+
+/* MODAL */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 100; align-items: center; justify-content: center; }
+.modal-overlay.open { display: flex; }
+.modal { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 24px; width: 420px; max-width: 95vw; }
+.modal h3 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+.modal p { font-size: 12px; color: var(--text2); margin-bottom: 16px; }
+.modal-row { display: flex; gap: 8px; margin-bottom: 12px; align-items: center; }
+.modal label { font-size: 12px; color: var(--text2); min-width: 80px; }
+.modal input[type=date], .modal input[type=text] { flex: 1; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+
+/* PERSON LEGEND */
+.person-legend { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; flex-shrink: 0; }
+.person-pill { display: flex; align-items: center; gap: 4px; background: var(--bg3); border: 1px solid var(--border); border-radius: 20px; padding: 2px 8px; font-size: 11px; }
+.person-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+/* SUMMARY YEAR */
+.year-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.month-card { background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 14px; cursor: pointer; transition: all .15s; }
+.month-card:hover { border-color: var(--accent); }
+.month-card .mc-name { font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+.month-card .mc-stats { font-size: 11px; color: var(--text2); line-height: 1.8; }
+.mc-ok { color: var(--green); } .mc-err { color: var(--red); }
+
+/* TOAST */
+.toast { position: fixed; bottom: 24px; right: 24px; background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; font-size: 13px; z-index: 200; opacity: 0; transition: opacity .3s; pointer-events: none; }
+.toast.show { opacity: 1; }
+.toast.ok { border-color: var(--green); color: var(--green); }
+.toast.err { border-color: var(--red); color: var(--red); }
+
+.divider { height: 1px; background: var(--border); margin: 16px 0; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; }
+.col { flex: 1; min-width: 280px; }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-title">🏥 แผนกรังสีวิทยา โรงพยาบาลมะขาม จังหวัดจันทบุรี - ระบบตารางเวร</div>
+  <div class="nav-tabs">
+    <div class="nav-tab active" onclick="showPage('page-schedule')">ตารางเวร</div>
+    <div class="nav-tab" onclick="showPage('page-verify')">ตรวจสอบ</div>
+    <div class="nav-tab" onclick="showPage('page-holidays')">วันหยุด</div>
+    <div class="nav-tab" onclick="showPage('page-year')">ภาพรวมปี</div>
+    <div class="nav-tab" onclick="showPage('page-swap')">🔄 แลกตารางเวร</div>
+    <div class="nav-tab" onclick="showPage('page-final')">📋 ตารางเวรล่าสุด</div>
+  </div>
+</nav>
+
+<!-- PAGE: SCHEDULE -->
+<div id="page-schedule" class="page active">
+  <div class="controls">
+    <select id="sel-year" onchange="render()"></select>
+    <select id="sel-month" onchange="render()"></select>
+    <button class="btn btn-outline" onclick="prevMonth()">◀ เดือนก่อน</button>
+    <button class="btn btn-outline" onclick="nextMonth()">เดือนถัดไป ▶</button>
+    <button class="btn btn-success" onclick="exportExcel()">⬇ Export Excel</button>
+  </div>
+  <div id="stats-row" class="stats-row"></div>
+  <div class="card flex-fill">
+    <div class="card-title">ตารางเวรประจำเดือน</div>
+    <div class="person-legend" id="person-legend"></div>
+    <div class="cal-wrap"><table class="cal-table" id="cal-table"></table></div>
+  </div>
+</div>
+
+<!-- PAGE: VERIFY -->
+<div id="page-verify" class="page">
+  <div class="controls">
+    <select id="vsel-year" onchange="renderVerify()"></select>
+    <select id="vsel-month" onchange="renderVerify()"></select>
+    <span id="verify-summary" style="font-size:13px;color:var(--text2)"></span>
+  </div>
+  <div class="card">
+    <div class="card-title">ผลการตรวจสอบเงื่อนไข</div>
+    <div id="verify-legend" style="font-size:12px;color:var(--text2);margin-bottom:12px">
+      เงื่อนไข: วันราชการ ด=1, ช≥4, บ=1 &nbsp;|&nbsp; วันหยุด ด=1, ช≥1, บ=1
+    </div>
+    <div style="overflow-x:auto"><table class="verify-table" id="verify-table"></table></div>
+  </div>
+</div>
+
+<!-- PAGE: HOLIDAYS -->
+<div id="page-holidays" class="page">
+  <div class="row">
+    <div class="col">
+      <div class="card">
+        <div class="card-title">เพิ่มวันหยุดพิเศษ</div>
+        <div class="modal-row"><label>วันที่</label><input type="date" id="hol-date"></div>
+        <div class="modal-row"><label>ชื่อวันหยุด</label><input type="text" id="hol-name" placeholder="เช่น วันจักรี"></div>
+        <button class="btn btn-primary" onclick="addHoliday()" style="width:100%">+ เพิ่มวันหยุด</button>
+        <div class="divider"></div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:8px">ระบบนับวันเสาร์-อาทิตย์เป็นวันหยุดอัตโนมัติ</div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card">
+        <div class="card-title">รายการวันหยุดพิเศษ</div>
+        <div id="hol-list" class="hol-grid"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">ปฏิทินวันหยุด</div>
+    <div class="controls">
+      <select id="hsel-year" onchange="renderHolCal()"></select>
+      <select id="hsel-month" onchange="renderHolCal()"></select>
+    </div>
+    <div id="hol-cal"></div>
+  </div>
+</div>
+
+<!-- PAGE: YEAR OVERVIEW -->
+<div id="page-year" class="page">
+  <div class="controls">
+    <select id="ysel-year" onchange="renderYear()"></select>
+    <span id="year-summary" style="font-size:13px;color:var(--text2)"></span>
+  </div>
+  <div id="year-grid" class="year-grid"></div>
+</div>
+
+<!-- PAGE: SWAP -->
+<div id="page-swap" class="page">
+  <div style="display:flex;gap:12px;height:100%;overflow:hidden">
+
+    <!-- LEFT: ฟอร์มเพิ่มเงื่อนไข -->
+    <div style="width:320px;flex-shrink:0;display:flex;flex-direction:column;gap:8px;overflow-y:auto">
+      <div class="card">
+        <div class="card-title">เพิ่มเงื่อนไขการลา / เปลี่ยนเวร</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div>
+            <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:3px">บุคลากร</label>
+            <select id="sw-person" style="width:100%" onchange="clearSwapValidation()">
+              <option value="">-- เลือกคน --</option>
+            </select>
+          </div>
+          <div>
+            <div id="sw-date-display" style="font-size:11px;color:var(--accent);margin-bottom:6px;font-family:'IBM Plex Mono',monospace"></div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <div style="flex:1">
+              <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:3px">วันที่เริ่ม</label>
+              <input type="date" id="sw-date-from" style="width:100%" onchange="updateDateDisplay();clearSwapValidation()">
+            </div>
+            <div style="flex:1">
+              <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:3px">วันที่สิ้นสุด</label>
+              <input type="date" id="sw-date-to" style="width:100%" onchange="updateDateDisplay();clearSwapValidation()">
+            </div>
+          </div>
+          <div id="sw-date-buddhist" style="font-size:11px;color:var(--text2);margin-top:2px"></div>
+          <div>
+            <label style="font-size:11px;color:var(--text2);display:block;margin-bottom:3px">เหตุผล (ไม่บังคับ)</label>
+            <input type="text" id="sw-reason" placeholder="เช่น ลาป่วย, ลากิจ" style="width:100%">
+          </div>
+          <div id="sw-validation-msg" style="display:none;background:rgba(248,113,113,0.12);border:1px solid rgba(248,113,113,0.4);border-radius:6px;padding:8px 10px;font-size:12px;color:var(--red);line-height:1.7"></div>
+          <button class="btn btn-primary" onclick="addSwapRule()" style="width:100%">+ เพิ่มเงื่อนไข</button>
+        </div>
+      </div>
+
+      <div class="card" style="flex:1">
+        <div class="card-title">รายการเงื่อนไข</div>
+        <div id="swap-rules-list" style="display:flex;flex-direction:column;gap:6px"></div>
+        <div id="swap-rules-empty" style="font-size:12px;color:var(--text3);text-align:center;padding:20px 0">ยังไม่มีเงื่อนไข</div>
+      </div>
+
+      <button class="btn btn-success" onclick="applySwapRules()" style="width:100%;padding:10px">
+        ✓ Apply — อัปเดตตารางเวรทั้งหมด
+      </button>
+      <button class="btn btn-danger" onclick="clearAllSwapRules()" style="width:100%">
+        ✕ ล้างเงื่อนไขทั้งหมด
+      </button>
+      <button class="btn btn-outline" onclick="clearAllSavedData()" style="width:100%;font-size:11px;color:var(--text3)">
+        🗑 ล้างข้อมูลที่บันทึกไว้ทั้งหมด
+      </button>
+    </div>
+
+    <!-- RIGHT: ผลการจัดเวรแทน + ตารางจำลอง -->
+    <div style="flex:1;display:flex;flex-direction:column;gap:8px;overflow:hidden">
+      <div class="card" style="flex-shrink:0">
+        <div class="card-title">ผลการหาเวรแทน</div>
+        <div id="swap-summary" style="font-size:12px;color:var(--text2)">กด Apply เพื่อดูผลการจัดเวรแทน</div>
+      </div>
+
+      <div class="card" style="flex:1;overflow-y:auto">
+        <div class="card-title">รายละเอียดผู้แทน</div>
+        <div id="swap-result-table"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- PAGE: FINAL SCHEDULE -->
+<div id="page-final" class="page">
+  <div class="controls">
+    <select id="final-sel-year" onchange="renderFinal()"></select>
+    <select id="final-sel-month" onchange="renderFinal()"></select>
+    <button class="btn btn-outline" onclick="finalPrevMonth()">◀</button>
+    <button class="btn btn-outline" onclick="finalNextMonth()">▶</button>
+    <button class="btn btn-danger" onclick="resetFinal()" style="margin-left:8px">↺ Reset</button>
+    <button class="btn btn-success" onclick="exportFinalExcel()" style="margin-left:8px">⬇ Export Excel</button>
+  </div>
+
+  <!-- ตารางเวรเดิม -->
+  <div class="card" style="margin-bottom:8px">
+    <div class="card-title" style="font-size:13px">
+      📅 ตารางเวรเดิม
+      <span style="font-size:10px;font-weight:400;color:var(--text3);margin-left:8px">ก่อนการแลกเวร</span>
+    </div>
+    <div class="person-legend" id="orig-person-legend"></div>
+    <div class="cal-wrap"><table class="cal-table" id="orig-cal-table"></table></div>
+  </div>
+
+  <!-- ตารางเวรที่เปลี่ยน -->
+  <div class="card flex-fill">
+    <div class="card-title" style="font-size:13px">
+      🔄 ตารางเวรล่าสุด
+      <span style="font-size:10px;font-weight:400;color:var(--text3);margin-left:8px">หลังการแลกเวร</span>
+      <span style="font-size:10px;margin-left:8px">
+        การเปลี่ยนแปลง: <b id="final-change-count" style="color:var(--accent)">0</b> รายการ
+      </span>
+    </div>
+    <div class="person-legend" id="final-person-legend"></div>
+    <div class="cal-wrap"><table class="cal-table" id="final-cal-table"></table></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ========== DATA ==========
+const PERSONS = [
+  { id:'p1', name:'นายนาราวินทร์', short:'นาราวินทร์', color:'#6366f1',
+    pattern: 'fixed', // same every week
+    // DOW: 0=อา,1=จ,2=อ,3=พ,4=พฤ,5=ศ,6=ส
+    weekly: {0:'X', 1:'dc', 2:'cb', 3:'c', 4:'dc', 5:'c', 6:'d'}
+  },
+  { id:'p2', name:'น.ส.วรรณิสา', short:'วรรณิสา', color:'#ec4899',
+    pattern: 'fixed',
+    weekly: {0:'cb', 1:'c', 2:'d', 3:'cb', 4:'c', 5:'d', 6:'X'}
+  },
+  { id:'p3', name:'นายชูชัย', short:'ชูชัย', color:'#f59e0b',
+    pattern: 'biweekly',
+    // สมดุล: ด=2,ช=8,บ=4 ต่อ 2สัปดาห์ (เท่ากับภูชิสส์ทุกกะ)
+    odd:  {0:'d',  1:'c',  2:'c', 3:'d',  4:'c',  5:'cb', 6:'c'},
+    even: {0:'X',  1:'b',  2:'c', 3:'c',  4:'b',  5:'c',  6:'b'}
+  },
+  { id:'p4', name:'นายภูชิสส์', short:'ภูชิสส์', color:'#10b981',
+    pattern: 'biweekly',
+    // สมดุล: ด=2,ช=8,บ=4 ต่อ 2สัปดาห์ (เท่ากับชูชัยทุกกะ) — กระจกของชูชัย
+    odd:  {0:'X',  1:'b',  2:'c', 3:'c',  4:'b',  5:'c',  6:'b'},
+    even: {0:'d',  1:'c',  2:'c', 3:'d',  4:'c',  5:'cb', 6:'c'}
+  },
+  { id:'p5', name:'น.ส.พัชชาฎา', short:'พัชชาฎา', color:'#38bdf8',
+    pattern: 'workdays', // ช ทุกวันราชการ หยุดทุกวันหยุด
+  },
+];
+
+const MONTH_TH = ['','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const MONTH_FULL = ['','มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน',
+                    'กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const DOW_TH = ['อา','จ','อ','พ','พฤ','ศ','ส'];
+
+// วันหยุดพิเศษ (key: YYYY-MM-DD)
+let specialHolidays = {
+  '2026-01-01': 'วันขึ้นปีใหม่',
+  '2026-02-05': 'วันมาฆบูชา (ชดเชย)',
+  '2026-04-06': 'วันจักรี',
+  '2026-04-13': 'วันสงกรานต์',
+  '2026-04-14': 'วันสงกรานต์',
+  '2026-04-15': 'วันสงกรานต์',
+  '2026-05-01': 'วันแรงงาน',
+  '2026-05-04': 'วันฉัตรมงคล (ชดเชย)',
+  '2026-05-11': 'วันวิสาขบูชา',
+  '2026-06-03': 'วันเฉลิมพระชนมพรรษา ร.10',
+  '2026-07-29': 'วันเฉลิมพระชนมพรรษา ร.10 (ชดเชย)',
+  '2026-08-12': 'วันแม่แห่งชาติ',
+  '2026-10-13': 'วันนวมินทรมหาราช',
+  '2026-10-23': 'วันปิยมหาราช',
+  '2026-12-05': 'วันพ่อแห่งชาติ',
+  '2026-12-10': 'วันรัฐธรรมนูญ',
+  '2026-12-31': 'วันสิ้นปี',
+};
+
+// ========== HELPERS ==========
+function toKey(y,m,d){ return `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`; }
+
+function isHoliday(y, m, d) {
+  const dt = new Date(y, m-1, d);
+  const dow = dt.getDay(); // 0=Sun,6=Sat
+  if (dow === 0 || dow === 6) return true;
+  return toKey(y,m,d) in specialHolidays;
+}
+
+function getHolidayName(y, m, d) {
+  const dt = new Date(y, m-1, d);
+  const dow = dt.getDay();
+  if (dow === 0) return 'วันอาทิตย์';
+  if (dow === 6) return 'วันเสาร์';
+  return specialHolidays[toKey(y,m,d)] || '';
+}
+
+function getDOW(y, m, d) {
+  // returns 0=อา,1=จ,...,6=ส  (same as JS getDay but reorder)
+  return new Date(y, m-1, d).getDay(); // 0=Sun,1=Mon,...,6=Sat → map to same as our DOW
+}
+
+// หา week number ภายในเดือน (1-based)
+function getWeekNumInMonth(y, m, d) {
+  // นับสัปดาห์จากวันแรกของเดือน เปลี่ยนเมื่อเจอวันจันทร์
+  const firstDay = new Date(y, m-1, 1).getDay();
+  return Math.ceil((d + firstDay) / 7);
+}
+
+function getRawShift(person, y, m, d) {
+  const dow = getDOW(y, m, d);
+  if (person.pattern === 'fixed')    return person.weekly[dow];
+  if (person.pattern === 'workdays') return isHoliday(y,m,d) ? 'X' : 'c';
+  if (person.pattern === 'biweekly') {
+    const wn = getWeekNumInMonth(y, m, d);
+    return (wn % 2 === 1) ? person.odd[dow] : person.even[dow];
+  }
+  return 'X';
+}
+
+function getShiftBase(person, y, m, d) {
+  // getShift หลัก — ไม่มี swapOverrides (ตารางหลักไม่เปลี่ยน)
+  const hol = isHoliday(y, m, d);
+  const raw = getRawShift(person, y, m, d);
+
+  // กฎวันหยุด: กะ ช ต้องมีแค่ 1 คน ยึดนาราวินทร์ (p1) เป็นหลัก
+  if (hol) {
+    const hasC = (s) => s==='c' || s==='dc' || s==='cb';
+    if (person.id === 'p1') return raw;
+    const p1 = PERSONS.find(p => p.id === 'p1');
+    const p1shift = getRawShift(p1, y, m, d);
+    if (hasC(p1shift) && hasC(raw)) {
+      if (raw === 'c')  return 'X';
+      if (raw === 'dc') return 'd';
+      if (raw === 'cb') return 'b';
+    }
+  }
+  return raw;
+}
+
+function getShift(person, y, m, d) {
+  return getShiftBase(person, y, m, d);
+}
+
+function countShifts(y, m, d) {
+  const hol = isHoliday(y, m, d);
+  let da=0, ch=0, ba=0;
+  PERSONS.forEach(p => {
+    const s = getShift(p, y, m, d);
+    if (s==='d' || s==='dc') da++;
+    if (s==='c' || s==='dc' || s==='cb') ch++;
+    if (s==='b' || s==='cb') ba++;
+  });
+  const need_ch = hol ? 1 : 4;
+  const ok = da===1 && ch>=need_ch && ba===1;
+  return { da, ch, ba, need_ch, ok, hol };
+}
+
+// ========== BADGE ==========
+function badge(s) {
+  const map = {
+    'd':  ['ด',   'badge-d'],
+    'c':  ['ช',   'badge-c'],
+    'b':  ['บ',   'badge-b'],
+    'dc': ['ด/ช', 'badge-dc'],
+    'cb': ['ช/บ', 'badge-cb'],
+    'dc+':['ด+ช', 'badge-dc'],
+    'cb+':['ช+บ', 'badge-cb'],
+    'X':  ['X',   'badge-x'],
+  };
+  const [label, cls] = map[s] || ['?','badge-x'];
+  return `<span class="badge ${cls}">${label}</span>`;
+}
+
+// ========== SELECTS ==========
+function initSelects() {
+  const years = [2025,2026,2027,2028];
+  ['sel-year','vsel-year','hsel-year','ysel-year'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = years.map(y=>`<option value="${y}" ${y===2026?'selected':''}>${y + 543} (${y})</option>`).join('');
+  });
+  ['sel-month','vsel-month','hsel-month'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = MONTH_FULL.slice(1).map((n,i)=>`<option value="${i+1}" ${i+1===4?'selected':''}>${n}</option>`).join('');
+  });
+}
+
+function getYM(prefix='') {
+  const y = parseInt(document.getElementById(prefix+'sel-year')?.value || document.getElementById('sel-year').value);
+  const m = parseInt(document.getElementById(prefix+'sel-month')?.value || document.getElementById('sel-month').value);
+  return {y, m};
+}
+
+// ========== RENDER CALENDAR ==========
+function render() {
+  const {y, m} = getYM();
+  const daysInMonth = new Date(y, m, 0).getDate();
+
+  // Stats
+  let totalOk=0, totalErr=0, totalHol=0, totalWork=0;
+  for (let d=1; d<=daysInMonth; d++) {
+    const s = countShifts(y,m,d);
+    if (s.hol) totalHol++; else totalWork++;
+    if (s.ok) totalOk++; else totalErr++;
+  }
+  document.getElementById('stats-row').innerHTML = `
+    <div class="stat-card"><div class="stat-label">เดือน</div><div class="stat-value" style="font-size:16px;color:var(--accent)">${MONTH_FULL[m]} ${y+543}</div></div>
+    <div class="stat-card"><div class="stat-label">วันราชการ</div><div class="stat-value" style="color:var(--text)">${totalWork}</div><div class="stat-sub">วัน</div></div>
+    <div class="stat-card"><div class="stat-label">วันหยุด</div><div class="stat-value" style="color:var(--amber)">${totalHol}</div><div class="stat-sub">วัน</div></div>
+    <div class="stat-card"><div class="stat-label">ผ่านเงื่อนไข</div><div class="stat-value" style="color:var(--green)">${totalOk}</div><div class="stat-sub">จาก ${daysInMonth} วัน</div></div>
+    <div class="stat-card"><div class="stat-label">ไม่ผ่านเงื่อนไข</div><div class="stat-value" style="color:${totalErr>0?'var(--red)':'var(--green)'}">${totalErr}</div><div class="stat-sub">วัน</div></div>
+  `;
+
+  // Legend
+  document.getElementById('person-legend').innerHTML = PERSONS.map(p =>
+    `<div class="person-pill"><div class="person-dot" style="background:${p.color}"></div>${p.short}</div>`
+  ).join('');
+
+  // Table header
+  const days = [];
+  for (let d=1; d<=daysInMonth; d++) days.push(d);
+
+  let html = '<thead><tr>';
+  html += '<th style="width:100px;text-align:left;padding-left:8px">ชื่อ / กะ</th>';
+  days.forEach(d => {
+    const hol = isHoliday(y,m,d);
+    const dow = getDOW(y,m,d);
+    const holName = hol ? getHolidayName(y,m,d) : '';
+    if (hol) {
+      html += `<th class="col-holiday-th" title="${holName}">
+        <div class="th-hol-num">${d}</div>
+        <div class="th-hol-dow">${DOW_TH[dow]}</div>
+        ${holName ? `<div class="th-hol-name">${holName}</div>` : ''}
+      </th>`;
+    } else {
+      html += `<th><div class="day-num">${d}</div><div class="day-name">${DOW_TH[dow]}</div></th>`;
+    }
+  });
+  // คอลัมน์รวม ด, ช, บ
+  html += `<th style="background:rgba(99,102,241,0.15);color:#a5b4fc;font-size:10px;white-space:nowrap">รวม<br>ด</th>`;
+  html += `<th style="background:rgba(16,185,129,0.15);color:#6ee7b7;font-size:10px;white-space:nowrap">รวม<br>ช</th>`;
+  html += `<th style="background:rgba(245,158,11,0.15);color:#fcd34d;font-size:10px;white-space:nowrap">รวม<br>บ</th>`;
+  html += '</tr></thead><tbody>';
+
+  // Rows per person
+  PERSONS.forEach(p => {
+    const shifts = days.map(d => getShift(p, y, m, d));
+    // นับรวม ด ช บ ของคนนี้ตลอดเดือน
+    let sumD=0, sumC=0, sumB=0;
+    shifts.forEach(s => {
+      if (s==='d'||s==='dc') sumD++;
+      if (s==='c'||s==='dc'||s==='cb') sumC++;
+      if (s==='b'||s==='cb') sumB++;
+    });
+    html += `<tr>`;
+    html += `<td style="text-align:left;padding-left:8px;font-size:11px;white-space:nowrap">
+      <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${p.color};margin-right:4px"></span>
+      ${p.short}
+    </td>`;
+    days.forEach((d,i) => {
+      const hol = isHoliday(y,m,d);
+      const cn = hol ? 'col-holiday' : '';
+      html += `<td class="${cn}">${badge(shifts[i])}</td>`;
+    });
+    // คอลัมน์รวมของแต่ละคน
+    html += `<td style="background:rgba(99,102,241,0.1);color:#a5b4fc;font-weight:600;font-family:'IBM Plex Mono',monospace;font-size:12px">${sumD||'-'}</td>`;
+    html += `<td style="background:rgba(16,185,129,0.1);color:#6ee7b7;font-weight:600;font-family:'IBM Plex Mono',monospace;font-size:12px">${sumC||'-'}</td>`;
+    html += `<td style="background:rgba(245,158,11,0.1);color:#fcd34d;font-weight:600;font-family:'IBM Plex Mono',monospace;font-size:12px">${sumB||'-'}</td>`;
+    html += '</tr>';
+  });
+
+  // Summary row: ด/ช/บ count + check ต่อวัน + รวมทั้งเดือน
+  let grandD=0, grandC=0, grandB=0;
+  days.forEach(d => {
+    const s = countShifts(y,m,d);
+    grandD += s.da; grandC += s.ch; grandB += s.ba;
+  });
+
+  html += '<tr style="border-top:2px solid var(--border)">';
+  html += '<td style="text-align:left;padding-left:8px;font-size:11px;color:var(--text2)">ยอดรวม</td>';
+  days.forEach(d => {
+    const s = countShifts(y,m,d);
+    const hol = s.hol;
+    const cn = hol ? 'col-holiday' : (s.ok ? '' : 'col-err');
+    const icon = s.ok ? '<span class="ok">✓</span>' : '<span class="err">✗</span>';
+    html += `<td class="${cn}" style="font-size:10px;line-height:1.5">
+      <div style="color:#a5b4fc">ด${s.da}</div>
+      <div style="color:#6ee7b7">ช${s.ch}</div>
+      <div style="color:#fcd34d">บ${s.ba}</div>
+      <div>${icon}</div>
+    </td>`;
+  });
+  // Grand total ท้ายแถว summary
+  html += `<td style="background:rgba(99,102,241,0.15);color:#a5b4fc;font-weight:700;font-family:'IBM Plex Mono',monospace;font-size:13px">${grandD}</td>`;
+  html += `<td style="background:rgba(16,185,129,0.15);color:#6ee7b7;font-weight:700;font-family:'IBM Plex Mono',monospace;font-size:13px">${grandC}</td>`;
+  html += `<td style="background:rgba(245,158,11,0.15);color:#fcd34d;font-weight:700;font-family:'IBM Plex Mono',monospace;font-size:13px">${grandB}</td>`;
+  html += '</tr></tbody>';
+
+  document.getElementById('cal-table').innerHTML = html;
+  syncVerifySelects();
+  fitTable();
+}
+
+function fitTable() {
+  // scale font-size ของ table ให้พอดีกับ cal-wrap
+  const wrap = document.querySelector('.cal-wrap');
+  const table = document.getElementById('cal-table');
+  if (!wrap || !table) return;
+
+  // reset ก่อน
+  table.style.fontSize = '';
+  table.style.transform = '';
+  table.style.transformOrigin = 'top left';
+
+  const wrapW = wrap.clientWidth;
+  const wrapH = wrap.clientHeight;
+  const tableW = table.scrollWidth;
+  const tableH = table.scrollHeight;
+
+  const scaleX = wrapW / tableW;
+  const scaleY = wrapH / tableH;
+  const scale = Math.min(scaleX, scaleY, 1); // ไม่ขยายเกิน 100%
+
+  if (scale < 1) {
+    table.style.transform = `scale(${scale})`;
+    table.style.width = (100 / scale) + '%';
+  }
+}
+
+window.addEventListener('resize', fitTable);
+
+// ========== RENDER VERIFY ==========
+function syncVerifySelects() {
+  const y1 = document.getElementById('sel-year').value;
+  const m1 = document.getElementById('sel-month').value;
+  const vy = document.getElementById('vsel-year');
+  const vm = document.getElementById('vsel-month');
+  if (vy) vy.value = y1;
+  if (vm) vm.value = m1;
+}
+
+function renderVerify() {
+  const y = parseInt(document.getElementById('vsel-year').value);
+  const m = parseInt(document.getElementById('vsel-month').value);
+  const daysInMonth = new Date(y, m, 0).getDate();
+
+  let okDays=[], errDays=[];
+  let html = '<thead><tr>';
+  ['วันที่','วัน','ประเภท','ด (=1)','ช (≥4/1)','บ (=1)','ผล','ปัญหาที่พบ'].forEach(h =>
+    html += `<th>${h}</th>`
+  );
+  html += '</tr></thead><tbody>';
+
+  for (let d=1; d<=daysInMonth; d++) {
+    const s = countShifts(y,m,d);
+    const dow = getDOW(y,m,d);
+    const holName = getHolidayName(y,m,d);
+
+    const ok_da = s.da===1, ok_ch = s.ch>=s.need_ch, ok_ba = s.ba===1;
+    const allOk = ok_da && ok_ch && ok_ba;
+    if (allOk) okDays.push(d); else errDays.push(d);
+
+    let notes=[];
+    if (s.da===0) notes.push('ด ขาด');
+    else if (s.da>1) notes.push(`ด เกิน (${s.da})`);
+    if (!ok_ch) notes.push(`ช=${s.ch} (ต้องการ ${s.need_ch})`);
+    if (s.ba===0) notes.push('บ ขาด');
+    else if (s.ba>1) notes.push(`บ เกิน (${s.ba})`);
+
+    const rowCls = s.hol ? 'v-hol' : (allOk ? 'v-ok' : 'v-err');
+    html += `<tr class="${rowCls}">
+      <td><b>${d}</b></td>
+      <td>${DOW_TH[dow]}</td>
+      <td style="font-size:11px">${s.hol ? `<span class="badge badge-hol">${holName||'หยุด'}</span>` : 'ราชการ'}</td>
+      <td class="${ok_da?'ok':'err'}">${s.da}</td>
+      <td class="${ok_ch?'ok':'err'}">${s.ch}/${s.need_ch}</td>
+      <td class="${ok_ba?'ok':'err'}">${s.ba}</td>
+      <td class="${allOk?'ok':'err'}" style="font-size:16px">${allOk?'✓':'✗'}</td>
+      <td class="note-issues">${notes.join(' | ')}</td>
+    </tr>`;
+  }
+  html += '</tbody>';
+  document.getElementById('verify-table').innerHTML = html;
+  document.getElementById('verify-summary').innerHTML =
+    `<span class="ok">✓ ผ่าน ${okDays.length} วัน</span>&nbsp;&nbsp;` +
+    (errDays.length > 0 ? `<span class="err">✗ ไม่ผ่าน ${errDays.length} วัน: ${errDays.join(', ')}</span>` : '');
+}
+
+// ========== HOLIDAYS ==========
+function renderHolList() {
+  const sorted = Object.entries(specialHolidays).sort((a,b)=>a[0].localeCompare(b[0]));
+  document.getElementById('hol-list').innerHTML = sorted.map(([key, name]) => {
+    const [y,mo,d] = key.split('-').map(Number);
+    return `<div class="hol-chip">
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:11px">${d}/${mo}/${y+543}</span>
+      <span>${name}</span>
+      <span class="remove" onclick="removeHoliday('${key}')">×</span>
+    </div>`;
+  }).join('');
+}
+
+function refreshAllPages() {
+  // sync verify selects ให้ตรงกับ schedule selects ก่อนเสมอ
+  syncVerifySelects();
+  // Re-render ทุกหน้าที่ขึ้นกับวันหยุด
+  render();         // ตารางเวร
+  renderVerify();   // หน้าตรวจสอบ
+  renderHolCal();   // ปฏิทินวันหยุด
+  renderHolList();  // รายการวันหยุด
+  // หน้า year overview จะ render ใหม่เมื่อเปิดหน้านั้น
+}
+
+function addHoliday() {
+  const dateVal = document.getElementById('hol-date').value;
+  const nameVal = document.getElementById('hol-name').value.trim();
+  if (!dateVal || !nameVal) { showToast('กรุณากรอกวันที่และชื่อวันหยุด','err'); return; }
+  specialHolidays[dateVal] = nameVal;
+  document.getElementById('hol-name').value = '';
+  refreshAllPages();
+  showToast('เพิ่มวันหยุดสำเร็จ — ตารางเวรอัปเดตแล้ว ✓','ok');
+}
+
+function removeHoliday(key) {
+  delete specialHolidays[key];
+  refreshAllPages();
+  showToast('ลบวันหยุดแล้ว — ตารางเวรอัปเดตแล้ว ✓','ok');
+}
+
+function renderHolCal() {
+  const y = parseInt(document.getElementById('hsel-year').value);
+  const m = parseInt(document.getElementById('hsel-month').value);
+  const daysInMonth = new Date(y, m, 0).getDate();
+  const firstDOW = new Date(y, m-1, 1).getDay(); // 0=Sun
+
+  let html = '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:420px">';
+  DOW_TH.forEach(d => html += `<div style="text-align:center;font-size:11px;color:var(--text3);padding:4px">${d}</div>`);
+  for (let i=0; i<firstDOW; i++) html += '<div></div>';
+  for (let d=1; d<=daysInMonth; d++) {
+    const hol = isHoliday(y,m,d);
+    const holName = getHolidayName(y,m,d);
+    const bg = hol ? 'rgba(251,191,36,0.15)' : 'var(--bg3)';
+    const color = hol ? 'var(--amber)' : 'var(--text2)';
+    html += `<div style="text-align:center;padding:6px 4px;border-radius:6px;background:${bg};font-size:12px;color:${color}" title="${holName}">
+      ${d}${hol&&holName?`<div style="font-size:8px;color:var(--text3);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${holName}</div>`:''}
+    </div>`;
+  }
+  html += '</div>';
+  document.getElementById('hol-cal').innerHTML = html;
+}
+
+// ========== YEAR OVERVIEW ==========
+function renderYear() {
+  const y = parseInt(document.getElementById('ysel-year').value);
+  let totalOk=0, totalErr=0, html='';
+  for (let m=1; m<=12; m++) {
+    const daysInMonth = new Date(y, m, 0).getDate();
+    let mOk=0, mErr=0;
+    for (let d=1; d<=daysInMonth; d++) {
+      const s = countShifts(y,m,d);
+      if (s.ok) mOk++; else mErr++;
+    }
+    totalOk += mOk; totalErr += mErr;
+    const allPass = mErr===0;
+    html += `<div class="month-card" onclick="goToMonth(${y},${m})">
+      <div class="mc-name" style="display:flex;justify-content:space-between;align-items:center">
+        ${MONTH_FULL[m]}
+        <span style="font-size:18px">${allPass?'✅':'⚠️'}</span>
+      </div>
+      <div class="mc-stats">
+        <span class="mc-ok">✓ ผ่าน ${mOk} วัน</span><br>
+        ${mErr>0?`<span class="mc-err">✗ ไม่ผ่าน ${mErr} วัน</span>`:'<span style="color:var(--text3)">ไม่มีปัญหา</span>'}
+      </div>
+    </div>`;
+  }
+  document.getElementById('year-grid').innerHTML = html;
+  document.getElementById('year-summary').innerHTML =
+    `<span class="ok">✓ ${totalOk} วัน</span>&nbsp;` +
+    (totalErr>0?`<span class="err">✗ ${totalErr} วัน</span>`:'<span class="ok">— ผ่านทั้งปี!</span>');
+}
+
+function goToMonth(y,m) {
+  document.getElementById('sel-year').value = y;
+  document.getElementById('sel-month').value = m;
+  showPage('page-schedule');
+  render();
+}
+
+// ========== NAVIGATION ==========
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const idx = ['page-schedule','page-verify','page-holidays','page-year','page-swap','page-final'].indexOf(id);
+  document.querySelectorAll('.nav-tab')[idx].classList.add('active');
+  if (id==='page-verify') renderVerify();
+  if (id==='page-holidays') { renderHolList(); renderHolCal(); }
+  if (id==='page-year') renderYear();
+  if (id==='page-swap') initSwapPage();
+  if (id==='page-final') initFinalPage();
+}
+
+function prevMonth() {
+  const ym = document.getElementById('sel-month');
+  const yy = document.getElementById('sel-year');
+  let m = parseInt(ym.value), y = parseInt(yy.value);
+  m--; if (m<1) { m=12; y--; }
+  ym.value=m; yy.value=y; render();
+}
+function nextMonth() {
+  const ym = document.getElementById('sel-month');
+  const yy = document.getElementById('sel-year');
+  let m = parseInt(ym.value), y = parseInt(yy.value);
+  m++; if (m>12) { m=1; y++; }
+  ym.value=m; yy.value=y; render();
+}
+
+// ========== SHIFT LABEL THAI ==========
+const SHIFT_LABEL = { d:'ด', c:'ช', b:'บ', dc:'ด/ช', cb:'ช/บ', 'dc+':'ด+ช', 'cb+':'ช+บ', X:'X' };
+const SHIFT_START = {d:0, c:8, b:16, dc:0, cb:8, 'dc+':0, 'cb+':8, X:null};
+const SHIFT_END   = {d:8, c:16, b:24, dc:16, cb:24, 'dc+':16, 'cb+':24, X:null};
+
+// Template xlsx (A4 landscape, fit-to-1-page) สร้างด้วย openpyxl
+const XLSX_TEMPLATE_B64 = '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';
+
+function b64toArrayBuffer(b64) {
+  const bin = atob(b64);
+  const buf = new Uint8Array(bin.length);
+  for (let i=0; i<bin.length; i++) buf[i] = bin.charCodeAt(i);
+  return buf.buffer;
+}
+
+// ========== EXPORT XLSX ==========
+function exportExcel() {
+  if (typeof JSZip === 'undefined') {
+    showToast('กำลังโหลด...', 'ok');
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+    s.onload = () => doExport();
+    document.head.appendChild(s);
+  } else {
+    doExport();
+  }
+}
+
+async function doExport(overrideShiftFn, overrideY, overrideM) {
+  const shiftFn = overrideShiftFn || getShift;
+  const {y: _y, m: _m} = getYM();
+  const y = overrideY || _y;
+  const m = overrideM || _m;
+  const daysInMonth = new Date(y, m, 0).getDate();
+  const fname = overrideShiftFn ? `ตารางเวรล่าสุด_${MONTH_TH[m]}_${y+543}.xlsx` : `ตารางเวร_${MONTH_TH[m]}_${y+543}.xlsx`;
+
+  // โหลด template ที่มี page setup A4 landscape ถูกต้องแล้ว
+  const zip = await JSZip.loadAsync(b64toArrayBuffer(XLSX_TEMPLATE_B64));
+
+  // สร้าง shared strings และ rows
+  const strings = [];
+  const strMap = {};
+  function si(s) {
+    const key = String(s);
+    if (!(key in strMap)) { strMap[key] = strings.length; strings.push(key); }
+    return strMap[key];
+  }
+
+  // build rows data
+  const rows = [];
+  function addRow(cells) { rows.push(cells); }
+  function strCell(v)  { return { t:'s', v:si(v) }; }
+  function numCell(v)  { return { t:'n', v:v }; }
+  function emptyCell() { return null; }
+
+  // Title
+  addRow([strCell(`ตารางปฏิบัติงานแผนกรังสีวิทยา — ${MONTH_FULL[m]} พ.ศ.${y+543}`)]);
+  addRow([]);
+
+  // Header row
+  const hdr = [strCell('ชื่อ'), strCell('กะ')];
+  for (let d=1; d<=daysInMonth; d++) {
+    const dow = DOW_TH[getDOW(y,m,d)];
+    const hol = isHoliday(y,m,d);
+    hdr.push(strCell(`${d} ${dow}${hol?' *':''}`));
+  }
+  hdr.push(strCell('รวม ด'), strCell('รวม ช'), strCell('รวม บ'));
+  addRow(hdr);
+
+  PERSONS.forEach(p => {
+    const rD = [strCell(p.name), strCell('ด (24-08)')];
+    const rC = [strCell(''), strCell('ช (08-16)')];
+    const rB = [strCell(''), strCell('บ (16-24)')];
+    let sD=0, sC=0, sB=0;
+    for (let d=1; d<=daysInMonth; d++) {
+      const s = shiftFn(p, y, m, d);
+      rD.push((s==='d'||s==='dc') ? strCell('ด') : emptyCell());
+      rC.push((s==='c'||s==='dc'||s==='cb') ? strCell('ช') : (s==='X' ? strCell('X') : emptyCell()));
+      rB.push((s==='b'||s==='cb') ? strCell('บ') : emptyCell());
+      if (s==='d'||s==='dc') sD++;
+      if (s==='c'||s==='dc'||s==='cb') sC++;
+      if (s==='b'||s==='cb') sB++;
+    }
+    rD.push(numCell(sD), emptyCell(), emptyCell());
+    rC.push(emptyCell(), numCell(sC), emptyCell());
+    rB.push(emptyCell(), emptyCell(), numCell(sB));
+    addRow(rD); addRow(rC); addRow(rB); addRow([]);
+  });
+
+  // Summary
+  const totD=['ยอดรวมต่อวัน','ด'], totC=['','ช'], totB=['','บ'], totOK=['','ผล'];
+  for (let d=1; d<=daysInMonth; d++) {
+    const s = countShifts(y,m,d);
+    totD.push(s.da); totC.push(s.ch); totB.push(s.ba);
+    totOK.push(s.ok ? 'ผ่าน' : 'ไม่ผ่าน');
+  }
+  [totD,totC,totB,totOK].forEach(r => {
+    const cells = r.map((v,i) => typeof v === 'number' ? numCell(v) : (v==='' ? emptyCell() : strCell(String(v))));
+    cells.push(emptyCell(), emptyCell(), emptyCell());
+    addRow(cells);
+  });
+
+  // สร้าง sharedStrings XML
+  let ssXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  ssXml += `<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="${strings.length}" uniqueCount="${strings.length}">`;
+  strings.forEach(s => {
+    const escaped = s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    ssXml += `<si><t xml:space="preserve">${escaped}</t></si>`;
+  });
+  ssXml += '</sst>';
+
+  // สร้าง sheet XML — เอา pageSetup จาก template ไม่แตะ
+  // อ่าน template sheet xml
+  let sheetXml = await zip.file('xl/worksheets/sheet1.xml').async('string');
+
+  // สร้าง sheetData ใหม่
+  const colLetters = (n) => {
+    let s=''; while(n>0){s=String.fromCharCode(65+(n-1)%26)+s;n=Math.floor((n-1)/26);} return s;
+  };
+  let dataXml = '<sheetData>';
+  rows.forEach((row, ri) => {
+    if (!row || row.length === 0) { dataXml += `<row r="${ri+1}"/>`; return; }
+    dataXml += `<row r="${ri+1}">`;
+    row.forEach((cell, ci) => {
+      if (!cell) return;
+      const addr = colLetters(ci+1) + (ri+1);
+      if (cell.t === 's') dataXml += `<c r="${addr}" t="s"><v>${cell.v}</v></c>`;
+      else if (cell.t === 'n') dataXml += `<c r="${addr}"><v>${cell.v}</v></c>`;
+    });
+    dataXml += '</row>';
+  });
+  dataXml += '</sheetData>';
+
+  // แทน sheetData เดิมใน template
+  sheetXml = sheetXml.replace(/<sheetData>[\s\S]*?<\/sheetData>/, dataXml);
+
+  // อัปเดต dimension
+  const totalCols = 2 + daysInMonth + 3;
+  const lastCol = colLetters(totalCols);
+  sheetXml = sheetXml.replace(/<dimension ref="[^"]*"\/>/, `<dimension ref="A1:${lastCol}${rows.length}"/>`);
+
+  // เพิ่ม column widths ผ่าน cols element
+  const colsXml = (() => {
+    let c = '<cols>';
+    c += `<col min="1" max="1" width="18" customWidth="1"/>`;
+    c += `<col min="2" max="2" width="12" customWidth="1"/>`;
+    c += `<col min="3" max="${2+daysInMonth}" width="4.5" customWidth="1"/>`;
+    c += `<col min="${3+daysInMonth}" max="${5+daysInMonth}" width="7" customWidth="1"/>`;
+    c += '</cols>';
+    return c;
+  })();
+  sheetXml = sheetXml.replace(/<sheetData>/, colsXml + '<sheetData>');
+
+  // บันทึกลง zip
+  zip.file('xl/worksheets/sheet1.xml', sheetXml);
+  zip.file('xl/sharedStrings.xml', ssXml);
+
+  // แก้ [Content_Types].xml ให้รู้จัก sharedStrings
+  let ctXml = await zip.file('[Content_Types].xml').async('string');
+  if (!ctXml.includes('sharedStrings')) {
+    ctXml = ctXml.replace('</Types>',
+      '<Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/></Types>');
+    zip.file('[Content_Types].xml', ctXml);
+  }
+
+  // แก้ workbook.xml.rels ให้ชี้ไป sharedStrings
+  const relsPath = 'xl/_rels/workbook.xml.rels';
+  let relsXml = await zip.file(relsPath).async('string');
+  if (!relsXml.includes('sharedStrings')) {
+    relsXml = relsXml.replace('</Relationships>',
+      '<Relationship Id="rId99" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/></Relationships>');
+    zip.file(relsPath, relsXml);
+  }
+
+  const buf = await zip.generateAsync({type:'arraybuffer', compression:'DEFLATE'});
+  const blob = new Blob([buf], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = fname;
+  a.click();
+  showToast('Export .xlsx (A4 แนวนอน) สำเร็จ ✓', 'ok');
+}
+// ========== TOAST ==========
+function showToast(msg, type='ok') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${type} show`;
+  setTimeout(()=>t.classList.remove('show'), 2500);
+}
+
+// ========== SWAP / แลกเวร ==========
+// เก็บ override shifts: { 'YYYY-MM-DD_pid': shiftValue }
+let swapOverrides = {};
+let finalAssignments = {}; // เก็บไว้สำหรับ localStorage compatibility
+// เก็บ rules: [{id, personId, dateFrom, dateTo, reason}]
+let swapRules = [];
+let swapRuleCounter = 0;
+
+function initSwapPage() {
+  // populate select
+  const sel = document.getElementById('sw-person');
+  if (sel.options.length <= 1) {
+    PERSONS.forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = p.id; opt.textContent = p.name;
+      sel.appendChild(opt);
+    });
+  }
+
+  // set default date เป็นวันปัจจุบัน (ค.ศ. สำหรับ input[type=date])
+  const today = new Date();
+  const yyyy = today.getFullYear();
+  const mm   = String(today.getMonth()+1).padStart(2,'0');
+  const dd   = String(today.getDate()).padStart(2,'0');
+  const todayStr = `${yyyy}-${mm}-${dd}`;
+
+  const fromEl = document.getElementById('sw-date-from');
+  const toEl   = document.getElementById('sw-date-to');
+  if (fromEl && !fromEl.value) fromEl.value = todayStr;
+  if (toEl   && !toEl.value)   toEl.value   = todayStr;
+
+  // แสดงวันปัจจุบันเป็น พ.ศ. ใต้ input
+  const buddhistDate = `${dd}/${mm}/${yyyy+543}`;
+  const dateDisplay  = document.getElementById('sw-date-display');
+  if (dateDisplay) dateDisplay.textContent = `วันนี้: ${buddhistDate}`;
+
+  renderSwapRulesList();
+  renderSwapResult();
+}
+
+
+
+function toThaiDate(isoStr) {
+  // แปลง YYYY-MM-DD → DD/MM/YYYY+543
+  if (!isoStr) return '';
+  const [y,m,d] = isoStr.split('-').map(Number);
+  return `${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y+543}`;
+}
+
+function updateDateDisplay() {
+  const from = document.getElementById('sw-date-from').value;
+  const to   = document.getElementById('sw-date-to').value;
+  const el   = document.getElementById('sw-date-buddhist');
+  if (!el) return;
+  if (from && to) {
+    const fromTH = toThaiDate(from);
+    const toTH   = toThaiDate(to);
+    el.textContent = fromTH === toTH ? `📅 ${fromTH}` : `📅 ${fromTH} ถึง ${toTH}`;
+    el.style.color = 'var(--accent)';
+  } else if (from) {
+    el.textContent = `📅 ${toThaiDate(from)}`;
+    el.style.color = 'var(--accent)';
+  } else {
+    el.textContent = '';
+  }
+}
+
+function setSwapFieldError(fieldId, hasError) {
+  const el = document.getElementById(fieldId);
+  if (!el) return;
+  el.style.borderColor = hasError ? 'var(--red)' : '';
+  el.style.boxShadow   = hasError ? '0 0 0 2px rgba(248,113,113,0.2)' : '';
+}
+
+function clearSwapValidation() {
+  ['sw-person','sw-date-from','sw-date-to'].forEach(id => setSwapFieldError(id, false));
+  const msg = document.getElementById('sw-validation-msg');
+  if (msg) { msg.style.display='none'; msg.innerHTML=''; }
+}
+
+function addSwapRule() {
+  const pid    = document.getElementById('sw-person').value;
+  const from   = document.getElementById('sw-date-from').value;
+  const to     = document.getElementById('sw-date-to').value;
+  const reason = document.getElementById('sw-reason').value.trim();
+
+  // รวบรวม error ทั้งหมดก่อน
+  const errors = [];
+  const errFields = {person: false, from: false, to: false};
+
+  if (!pid)  { errors.push('• กรุณาเลือก <b>บุคลากร</b>'); errFields.person = true; }
+  if (!from) { errors.push('• กรุณาระบุ <b>วันที่เริ่ม</b>'); errFields.from = true; }
+  if (!to)   { errors.push('• กรุณาระบุ <b>วันที่สิ้นสุด</b>'); errFields.to = true; }
+  if (from && to && from > to) {
+    errors.push('• <b>วันที่เริ่ม</b> ต้องไม่เกินวันที่สิ้นสุด');
+    errFields.from = true; errFields.to = true;
+  }
+
+  // highlight ช่องที่มีปัญหา
+  setSwapFieldError('sw-person',    errFields.person);
+  setSwapFieldError('sw-date-from', errFields.from);
+  setSwapFieldError('sw-date-to',   errFields.to);
+
+  const msgEl = document.getElementById('sw-validation-msg');
+  if (errors.length > 0) {
+    if (msgEl) {
+      msgEl.innerHTML  = errors.join('<br>');
+      msgEl.style.display = 'block';
+    }
+    return;
+  }
+
+  // ผ่านทุก validation → ล้าง error แล้วเพิ่ม
+  clearSwapValidation();
+  swapRules.push({ id: ++swapRuleCounter, personId: pid, dateFrom: from, dateTo: to, reason });
+  document.getElementById('sw-reason').value = '';
+  renderSwapRulesList();
+  showToast('เพิ่มเงื่อนไขแล้ว ✓','ok');
+}
+
+function removeSwapRule(ruleId) {
+  swapRules = swapRules.filter(r => r.id !== ruleId);
+  renderSwapRulesList();
+  // re-apply ทันที
+  renderSwapResult();
+  showToast('ลบเงื่อนไขแล้ว ✓','ok');
+}
+
+function clearAllSwapRules() {
+  swapRules = [];
+  swapOverrides = {};
+  renderSwapRulesList();
+  renderSwapResult();
+  showToast('ล้างเงื่อนไขทั้งหมดแล้ว — ตารางกลับสู่ปกติ ✓','ok');
+}
+
+function renderSwapRulesList() {
+  const el = document.getElementById('swap-rules-list');
+  const empty = document.getElementById('swap-rules-empty');
+  if (!el) return;
+  if (swapRules.length === 0) {
+    el.innerHTML = ''; empty.style.display = 'block'; return;
+  }
+  empty.style.display = 'none';
+  el.innerHTML = swapRules.map(r => {
+    const p = PERSONS.find(p => p.id === r.personId);
+    const [fy,fm,fd] = r.dateFrom.split('-').map(Number);
+    const [ty,tm,td] = r.dateTo.split('-').map(Number);
+    const fromStr = `${fd}/${fm}/${fy+543}`;
+    const toStr   = `${td}/${tm}/${ty+543}`;
+    const dateStr = fromStr === toStr ? fromStr : `${fromStr} – ${toStr}`;
+    return `<div class="rule-chip">
+      <span class="rc-remove" onclick="removeSwapRule(${r.id})">×</span>
+      <div class="rc-name">${p ? p.name : r.personId}</div>
+      <div class="rc-date">📅 ${dateStr}</div>
+      ${r.reason ? `<div class="rc-reason">📝 ${r.reason}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+// ตรวจว่าคนนี้ขึ้นเวรติดกันกับวันที่ d-1 หรือ d+1 ไหม (ห้ามขึ้นติดกัน)
+function wouldBeConsecutive(personId, y, m, d, proposedShift) {
+  // ดู shift วันก่อนหน้าและวันถัดไป
+  const p = PERSONS.find(px => px.id === personId);
+  if (!p) return false;
+
+  const hasWork = (s) => s && s !== 'X';
+
+  // วันก่อน
+  const prev = new Date(y, m-1, d-1);
+  const prevShift = getShiftWithOverride(p, prev.getFullYear(), prev.getMonth()+1, prev.getDate());
+  // วันถัดไป
+  const next = new Date(y, m-1, d+1);
+  const nextShift = getShiftWithOverride(p, next.getFullYear(), next.getMonth()+1, next.getDate());
+
+  // ถ้า proposed ไม่มีงาน ไม่ต้องตรวจ
+  if (!hasWork(proposedShift)) return false;
+
+  // ตรวจการต่อเนื่องของกะ (ด→ช→บ ถือว่าต่อกัน)
+  // กฎ: ถ้ามีงานวันก่อน AND มีงานวันนี้ AND มีงานวันถัดไป = ติดกัน 3 วัน
+  if (hasWork(prevShift) && hasWork(nextShift)) return true;
+
+  return false;
+}
+
+function getShiftWithOverride(person, y, m, d) {
+  // ใช้สำหรับหน้าแลกเวรเท่านั้น — เช็ค swapOverrides (คนที่ลา = X)
+  const key = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}_${person.id}`;
+  if (key in swapOverrides) return swapOverrides[key];
+  return getShiftBase(person, y, m, d);
+}
+
+function applySwapRules() {
+  renderSwapResult();
+  if (swapRules.length === 0) {
+    showToast('ไม่มีเงื่อนไข — แสดงตารางปกติ','ok');
+  } else {
+    showToast('วิเคราะห์เวรแทนสำเร็จ ✓','ok');
+  }
+}
+
+function renderSwapResult() {
+  const tableEl = document.getElementById('swap-result-table');
+  const summaryEl = document.getElementById('swap-summary');
+  if (!tableEl) return;
+
+  if (swapRules.length === 0) {
+    tableEl.innerHTML = '<div style="font-size:12px;color:var(--text3);text-align:center;padding:20px 0">ยังไม่มีเงื่อนไข — เพิ่มเงื่อนไขแล้วกด Apply เพื่อดูผู้แทน</div>';
+    if (summaryEl) summaryEl.textContent = '';
+    swapOverrides = {};
+    return;
+  }
+
+  // รวบรวม swapOverrides จาก rules (ใช้เฉพาะหน้านี้)
+  swapOverrides = {};
+  swapRules.forEach(rule => {
+    const cur = new Date(rule.dateFrom);
+    const end = new Date(rule.dateTo);
+    while (cur <= end) {
+      const y=cur.getFullYear(), m=cur.getMonth()+1, d=cur.getDate();
+      const key=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}_${rule.personId}`;
+      swapOverrides[key] = 'X';
+      cur.setDate(cur.getDate()+1);
+    }
+  });
+
+  // รวบรวมวันที่จากทุก rule
+  const affectedDays = new Map();
+  swapRules.forEach(rule => {
+    const cur = new Date(rule.dateFrom);
+    const end = new Date(rule.dateTo);
+    while (cur <= end) {
+      const y=cur.getFullYear(), m=cur.getMonth()+1, d=cur.getDate();
+      const dk=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      if (!affectedDays.has(dk)) affectedDays.set(dk,{y,m,d,absentIds:[]});
+      if (!affectedDays.get(dk).absentIds.includes(rule.personId))
+        affectedDays.get(dk).absentIds.push(rule.personId);
+      cur.setDate(cur.getDate()+1);
+    }
+  });
+
+  const sortedDays = [...affectedDays.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
+  const hasWork = s => s && s!=='X';
+  const SHIFT_TH = {'d':'ด','c':'ช','b':'บ','dc':'ด/ช','cb':'ช/บ','dc+':'ด+ช','cb+':'ช+บ','X':'หยุด'};
+
+  let totalFound=0, totalNotFound=0;
+  let rows = [];
+
+  sortedDays.forEach(([dk,{y,m,d,absentIds}]) => {
+    const hol = isHoliday(y,m,d);
+    const dow = getDOW(y,m,d);
+
+    absentIds.forEach(absentId => {
+      const absentP = PERSONS.find(p=>p.id===absentId);
+      const origShift = getShiftBase(absentP, y, m, d); // shift จริงก่อนลา
+      console.log('[DEBUG] absentId='+absentId+' date='+d+'/'+m+' origShift='+origShift+' hol='+isHoliday(y,m,d));
+      if (origShift==='X') return; // วันนั้นหยุดอยู่แล้ว ไม่ต้องหาแทน
+
+      // แยก origShift เป็นกะย่อยที่ต้องพิจารณา
+      // dc → ด, ช, ด+ช(ทั้งก้อน)  cb → ช, บ, ช+บ(ทั้งก้อน)
+      // ใช้ suffix '+' เพื่อแยก "รับทั้งก้อน" จาก "กะเดิม"
+      const subShifts = origShift==='dc' ? ['d','c','dc+'] :
+                        origShift==='cb' ? ['c','b','cb+'] : [origShift];
+
+      // วนหาผู้แทนแต่ละกะย่อย
+      subShifts.forEach(origShiftSub => {
+      const candidates = [];
+      const rejected = [];
+
+      // ตรวจว่ารับ new_shift ได้ไหม โดยใช้ timeline (gap ≥ 8 ชม.)
+      function canAddShift(existingToday, prevDayShift, newShift, nextDayShift) {
+        // 'dc+' และ 'cb+' คือ "รับทั้งก้อน" → map เป็น 'dc'/'cb' สำหรับตรวจ
+        const realShift = newShift==='dc+' ? 'dc' : newShift==='cb+' ? 'cb' : newShift;
+        const sn = SHIFT_START[realShift], en = SHIFT_END[realShift];
+        if (sn === null) return {ok:true};
+        const hn = en - sn;
+        const newShiftLabel = newShift==='dc+'?'ด+ช':newShift==='cb+'?'ช+บ':(SHIFT_TH[newShift]||newShift);
+        const tl = [];
+        if (prevDayShift && prevDayShift !== 'X' && SHIFT_END[prevDayShift] !== null)
+          tl.push({s:SHIFT_START[prevDayShift]-24, e:SHIFT_END[prevDayShift]-24,
+                   n:SHIFT_TH[prevDayShift]||prevDayShift, h:SHIFT_END[prevDayShift]-SHIFT_START[prevDayShift]});
+        existingToday.forEach(sh => {
+          if (sh && sh !== 'X' && SHIFT_START[sh] !== null)
+            tl.push({s:SHIFT_START[sh], e:SHIFT_END[sh], n:SHIFT_TH[sh]||sh, h:SHIFT_END[sh]-SHIFT_START[sh]});
+        });
+        for (const t of tl) {
+          const overlap = Math.min(en,t.e) - Math.max(sn,t.s);
+          if (overlap > 0) return {ok:false, reason:`ซ้อนกับ ${t.n}(${Math.max(t.s,0)}:00-${t.e}:00)`};
+          if (t.e <= sn) {
+            const gap = sn - t.e, dispE = t.e>=0?t.e:t.e+24;
+            if (gap===0 && t.h+hn>16) return {ok:false, reason:`ต่อกันทันที ${t.n}+${newShiftLabel}=${t.h+hn}ชม. เกิน 16`};
+            if (gap>0 && gap<8) return {ok:false, reason:`พักได้แค่ ${gap} ชม. (${t.n} จบ ${dispE}:00 → ${newShiftLabel} เริ่ม ${sn}:00 ต้องพัก ≥ 8)`};
+          }
+          if (t.s >= en) {
+            const gap = t.s - en;
+            if (gap===0 && hn+t.h>16) return {ok:false, reason:`ต่อกันทันที ${newShiftLabel}+${t.n}=${hn+t.h}ชม. เกิน 16`};
+            if (gap>0 && gap<8) return {ok:false, reason:`พักได้แค่ ${gap} ชม. (${newShiftLabel} จบ ${en}:00 → ${t.n} เริ่ม ${t.s}:00 ต้องพัก ≥ 8)`};
+          }
+        }
+        if (nextDayShift && nextDayShift !== 'X' && SHIFT_START[nextDayShift] !== null) {
+          const todayAll = tl.filter(t=>t.s>=0).concat([{s:sn,e:en,h:hn}]);
+          const maxEnd = Math.max(...todayAll.map(t=>t.e));
+          const ns = SHIFT_START[nextDayShift], nh = SHIFT_END[nextDayShift]-ns;
+          const gapCross = (ns+24) - maxEnd;
+          if (gapCross===0 && (maxEnd-Math.min(...todayAll.map(t=>t.s))+nh)>16)
+            return {ok:false, reason:`ต่อข้ามวัน จบ ${maxEnd}:00 → ${SHIFT_TH[nextDayShift]||nextDayShift}(วันหน้า ${ns}:00) combined เกิน 16`};
+          if (gapCross>0 && gapCross<8)
+            return {ok:false, reason:`พักได้แค่ ${gapCross} ชม. (จบ ${maxEnd}:00 → ${SHIFT_TH[nextDayShift]||nextDayShift}(วันหน้า ${ns}:00) ต้องพัก ≥ 8)`};
+        }
+        return {ok:true};
+      }
+
+      PERSONS.forEach(cand => {
+        if (cand.id === absentId) return;
+        const candToday = getShiftWithOverride(cand, y, m, d);
+        const prev  = new Date(y,m-1,d-1);
+        const next_ = new Date(y,m-1,d+1);
+        const candPrev = getShiftWithOverride(cand, prev.getFullYear(),  prev.getMonth()+1,  prev.getDate());
+        const candNext = getShiftWithOverride(cand, next_.getFullYear(), next_.getMonth()+1, next_.getDate());
+        const existingToday = (candToday && candToday !== 'X') ? [candToday] : [];
+        const check = canAddShift(existingToday, candPrev, origShiftSub, candNext);
+        console.log('[DEBUG] cand='+cand.short+' sub='+origShiftSub+' existing='+JSON.stringify(existingToday)+' prev='+candPrev+' next='+candNext+' ok='+check.ok+(check.reason?' reason='+check.reason:''));
+        if (!check.ok) { rejected.push({p:cand, reason:check.reason}); return; }
+        candidates.push(cand);
+      });
+
+      if (candidates.length>0) totalFound++; else totalNotFound++;
+      rows.push({y,m,d,dow,hol,absentP,origShift:origShiftSub,candidates,rejected});
+      }); // end subShifts.forEach
+    });
+  });
+
+  // สร้าง HTML
+  let html = `<table class="swap-table"><thead><tr>
+    <th style="white-space:nowrap">วันที่</th>
+    <th>วัน</th>
+    <th>ประเภท</th>
+    <th>ผู้ที่ลา</th>
+    <th>กะที่ว่าง</th>
+    <th>✅ ผู้แทนที่แนะนำ</th>
+    <th>❌ ขึ้นแทนไม่ได้ (เหตุผล)</th>
+  </tr></thead><tbody>`;
+
+  if (rows.length === 0) {
+    html += `<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:30px">
+      ไม่มีกะที่ต้องหาคนแทน (ทุกวันที่เลือกหยุดอยู่แล้ว)
+    </td></tr>`;
+  }
+
+  rows.forEach(({y,m,d,dow,hol,absentP,origShift,candidates,rejected}) => {
+    const dk=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const bg = hol ? 'background:rgba(251,146,60,0.08)' : '';
+    const dateStr = `${d}/${m}/${y+543}`;
+    const typBadge = hol
+      ? `<span style="color:#fb923c;font-size:10px">🟡 หยุด</span>`
+      : `<span style="color:var(--text2);font-size:10px">ราชการ</span>`;
+
+    const absentDot = `<span style="display:inline-flex;align-items:center;gap:4px">
+      <span style="width:8px;height:8px;border-radius:50%;background:${absentP.color};flex-shrink:0"></span>
+      <b>${absentP.short}</b>
+    </span>`;
+
+    const assigned=finalAssignments[`${dk}_${absentP.id}_${origShift}`];
+    const candHtml = candidates.length > 0
+      ? candidates.map(c=>{
+          const isSel=assigned&&assigned.subId===c.id;
+          const st=isSel
+            ?`background:${c.color};color:#fff;border-color:${c.color};font-weight:600`
+            :`border:1px solid ${c.color};color:${c.color}`;
+          return `<div class="sub-person-btn" style="${st}"
+            onclick="toggleAssign('${dk}','${absentP.id}','${origShift}','${c.id}')"
+            title="${isSel?'คลิกเพื่อยกเลิก':'คลิกเพื่อเลือก'}">
+            <span style="width:6px;height:6px;border-radius:50%;
+              background:${isSel?'rgba(255,255,255,0.9)':c.color};
+              flex-shrink:0;display:inline-block"></span>
+            ${c.short}${isSel?' ✓':''}
+          </div>`;
+        }).join('')
+      : `<span style="color:var(--red);font-size:11px;font-weight:500">⚠ ไม่มีผู้ขึ้นแทนได้</span>`;
+
+    const rejHtml = rejected.length > 0
+      ? rejected.map(r=>`<div style="font-size:10px;color:var(--text3);padding:1px 0">
+          <span style="display:inline-flex;align-items:center;gap:3px">
+            <span style="width:6px;height:6px;border-radius:50%;background:${r.p.color};display:inline-block;flex-shrink:0"></span>
+            <b style="color:var(--text2)">${r.p.short}</b>
+          </span>
+          <span style="color:var(--text3)"> — ${r.reason}</span>
+        </div>`).join('')
+      : `<span style="font-size:10px;color:var(--text3)">—</span>`;
+
+    html += `<tr style="${bg}">
+      <td style="font-family:'IBM Plex Mono',monospace;white-space:nowrap"><b>${dateStr}</b></td>
+      <td style="text-align:center">${DOW_TH[dow]}</td>
+      <td style="text-align:center">${typBadge}</td>
+      <td>${absentDot}</td>
+      <td style="text-align:center">${badge(origShift)}</td>
+      <td>${candHtml}</td>
+      <td>${rejHtml}</td>
+    </tr>`;
+  });
+
+  html += '</tbody></table>';
+  tableEl.innerHTML = html;
+
+  if (summaryEl) {
+    const total = totalFound + totalNotFound;
+    if (total === 0) {
+      summaryEl.innerHTML = '<span style="color:var(--text3)">ไม่มีกะที่ต้องหาคนแทน</span>';
+    } else {
+      summaryEl.innerHTML =
+        `วิเคราะห์แล้ว ${total} กะ &nbsp;|&nbsp; ` +
+        `<span style="color:var(--green);font-weight:600">✓ มีผู้แทน ${totalFound} กะ</span>` +
+        (totalNotFound>0
+          ? ` &nbsp;|&nbsp; <span style="color:var(--red);font-weight:600">⚠ ไม่มีผู้แทน ${totalNotFound} กะ</span>`
+          : ' &nbsp;— ครบทุกกะ ✓');
+    }
+  }
+
+}
+
+
+
+
+// ========== FINAL SCHEDULE ==========
+// เก็บการเลือกผู้แทน: key = 'YYYY-MM-DD_absentId_subShift' → {subId, subShift}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// ========== LOCAL STORAGE ==========
+const LS_KEYS = {
+  rules:       'radiology_swapRules',
+  assignments: 'radiology_finalAssignments',
+  holidays:    'radiology_holidays',
+};
+
+function saveToLS() {
+  try {
+    localStorage.setItem(LS_KEYS.rules,       JSON.stringify(swapRules));
+    localStorage.setItem(LS_KEYS.assignments, JSON.stringify(finalAssignments));
+    localStorage.setItem(LS_KEYS.holidays,    JSON.stringify(customHolidays));
+  } catch(e) {}
+}
+
+function loadFromLS() {
+  try {
+    const r = localStorage.getItem(LS_KEYS.rules);
+    if (r) {
+      swapRules = JSON.parse(r);
+      swapRuleCounter = swapRules.length ? Math.max(...swapRules.map(x=>x.id||0)) : 0;
+      swapOverrides = {};
+      swapRules.forEach(rule => {
+        const cur = new Date(rule.dateFrom), end = new Date(rule.dateTo);
+        while (cur <= end) {
+          const y=cur.getFullYear(),m=cur.getMonth()+1,d=cur.getDate();
+          swapOverrides[`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}_${rule.personId}`]='X';
+          cur.setDate(cur.getDate()+1);
+        }
+      });
+    }
+    const a = localStorage.getItem(LS_KEYS.assignments);
+    if (a) finalAssignments = JSON.parse(a);
+    const h = localStorage.getItem(LS_KEYS.holidays);
+    if (h) customHolidays = JSON.parse(h);
+  } catch(e) {}
+}
+
+function clearAllSavedData() {
+  try { Object.values(LS_KEYS).forEach(k => localStorage.removeItem(k)); } catch(e) {}
+  swapRules = []; swapOverrides = {}; finalAssignments = {};
+  renderSwapRulesList();
+  renderSwapResult();
+  renderFinal();
+  showToast('ล้างข้อมูลที่บันทึกไว้ทั้งหมดแล้ว','ok');
+}
+// ========== FINAL SCHEDULE ==========
+// finalAssignments: key='YYYY-MM-DD_absentId_subShift' → {subId,subShift}
+
+
+
+
+// ========== FINAL SCHEDULE PAGE ==========
+
+function buildCalTable(tableId, shiftFn, y, m, changedMap) {
+  // changedMap: Map of 'pid_d' → true (เซลล์ที่เปลี่ยนแปลง)
+  const table = document.getElementById(tableId);
+  if (!table) return;
+  const daysInMonth = new Date(y, m, 0).getDate();
+  const DOW_S = ['อา','จ','อ','พ','พฤ','ศ','ส'];
+
+  let html = '<thead><tr><th>ชื่อ</th>';
+  for (let d=1; d<=daysInMonth; d++) {
+    const hol=isHoliday(y,m,d), dw=getDOW(y,m,d);
+    const bg = hol ? 'background:rgba(251,191,36,0.18);color:var(--amber)' : '';
+    html += `<th style="${bg}">${d}<br><span style="font-size:9px">${DOW_S[dw]}</span></th>`;
+  }
+  html += '</tr></thead><tbody>';
+
+  PERSONS.forEach(p => {
+    html += `<tr><td class="person-cell" style="border-left:3px solid ${p.color}">${p.short}</td>`;
+    for (let d=1; d<=daysInMonth; d++) {
+      const hol = isHoliday(y,m,d);
+      const s = shiftFn(p, y, m, d);
+      const dk = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const isAbsent = changedMap && swapOverrides[`${dk}_${p.id}`]==='X';
+      const isChanged = changedMap && changedMap.has(`${p.id}_${d}`);
+      let bg = hol ? 'background:rgba(251,146,60,0.08)' : '';
+      if (isAbsent) bg = 'background:rgba(248,113,113,0.12)';
+      else if (isChanged) bg = 'background:rgba(79,142,247,0.10)';
+      // ถ้าเซลล์ถูกเปลี่ยน → badge สีแดง
+      let cellBadge = badge(s);
+      if (isChanged && !isAbsent) {
+        // ตัวหนังสือสีแดง
+        cellBadge = cellBadge.replace(/style="/, 'style="color:#ef4444!important;border-color:#ef4444!important;');
+      }
+      const tdClass = (isChanged && !isAbsent) ? ' class="cell-changed"' : '';
+      html += `<td${tdClass} style="${bg}">${cellBadge}</td>`;
+    }
+    html += '</tr>';
+  });
+
+  // sum rows
+  ['d','c','b'].forEach(type => {
+    const lbl={'d':'ด','c':'ช','b':'บ'}[type];
+    html += `<tr class="sum-row"><td style="font-size:10px;color:var(--text3)">${lbl}</td>`;
+    for (let d=1; d<=daysInMonth; d++) {
+      const hol=isHoliday(y,m,d); let cnt=0;
+      PERSONS.forEach(p=>{
+        const s=shiftFn(p,y,m,d);
+        if(type==='d'&&(s==='d'||s==='dc'))cnt++;
+        if(type==='c'&&(s==='c'||s==='dc'||s==='cb'))cnt++;
+        if(type==='b'&&(s==='b'||s==='cb'))cnt++;
+      });
+      const need=type==='c'?(hol?1:4):1, ok=cnt>=need;
+      const bg=hol?'background:rgba(251,146,60,0.08)':'';
+      html += `<td style="${bg};font-size:10px;font-weight:600;color:${ok?'var(--green)':'var(--red)'}">${cnt}</td>`;
+    }
+    html += '</tr>';
+  });
+  html += '</tbody>';
+  table.innerHTML = html;
+}
+
+function computeFinalShift(person, y, m, d) {
+  // คนที่ลา: คืน X เว้นแต่มีกะที่รับมอบหมาย
+  const dk = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+  const isAbsent = swapOverrides[`${dk}_${person.id}`] === 'X';
+
+  // หากะที่รับมอบหมายให้ person นี้
+  const added = [];
+  Object.entries(finalAssignments).forEach(([key, val]) => {
+    if (!key.startsWith(dk + '_')) return;
+    if (val.subId !== person.id) return;
+    const realShift = val.subShift === 'dc+' ? 'dc'
+                    : val.subShift === 'cb+' ? 'cb' : val.subShift;
+    added.push(realShift);
+  });
+
+  if (isAbsent) {
+    if (!added.length) return 'X';
+  } else {
+    if (!added.length) return getShiftWithOverride(person, y, m, d);
+  }
+
+  // merge base + added
+  const base = isAbsent ? [] : [getShiftWithOverride(person, y, m, d)];
+  const allS = [...base.filter(s=>s&&s!=='X'), ...added];
+  if (!allS.length) return 'X';
+
+  const starts = allS.map(s=>SHIFT_START[s]).filter(x=>x!=null);
+  const ends   = allS.map(s=>SHIFT_END[s]).filter(x=>x!=null);
+  if (!starts.length) return allS[0];
+
+  const mn=Math.min(...starts), mx=Math.max(...ends);
+  if(mn===0  && mx===8)  return 'd';
+  if(mn===8  && mx===16) return 'c';
+  if(mn===16 && mx===24) return 'b';
+  if(mn===0  && mx===16) return 'dc';
+  if(mn===8  && mx===24) return 'cb';
+  return allS[0];
+}
+
+function rebuildSwapOverrides() {
+  swapOverrides = {};
+  swapRules.forEach(rule => {
+    const cur=new Date(rule.dateFrom), end2=new Date(rule.dateTo);
+    while (cur<=end2) {
+      const y=cur.getFullYear(),m=cur.getMonth()+1,d=cur.getDate();
+      swapOverrides[`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}_${rule.personId}`]='X';
+      cur.setDate(cur.getDate()+1);
+    }
+  });
+}
+
+function initFinalSelectors() {
+  const fy=document.getElementById('final-sel-year');
+  const fm=document.getElementById('final-sel-month');
+  if (fy && !fy.options.length) {
+    [2025,2026,2027,2028].forEach(yr=>{
+      const o=document.createElement('option');
+      o.value=yr; o.textContent=`${yr+543} (${yr})`;
+      if(yr===parseInt(document.getElementById('sel-year').value)) o.selected=true;
+      fy.appendChild(o);
+    });
+  } else if(fy) fy.value=document.getElementById('sel-year').value;
+  if (fm && !fm.options.length) {
+    MONTH_FULL.slice(1).forEach((name,i)=>{
+      const o=document.createElement('option');
+      o.value=i+1; o.textContent=name;
+      if(i+1===parseInt(document.getElementById('sel-month').value)) o.selected=true;
+      fm.appendChild(o);
+    });
+  } else if(fm) fm.value=document.getElementById('sel-month').value;
+}
+
+function initFinalPage() {
+  initFinalSelectors();
+  // legend
+  ['orig-person-legend','final-person-legend'].forEach(legId=>{
+    const leg=document.getElementById(legId);
+    if(leg&&!leg.innerHTML)
+      leg.innerHTML=PERSONS.map(p=>`<span class="person-badge" style="border-color:${p.color}">
+        <span style="background:${p.color}" class="person-dot"></span>${p.name}</span>`).join('');
+  });
+  renderFinal();
+}
+
+function renderFinal() {
+  // ถ้า final selector ยังไม่มี options → init ก่อน
+  const fyEl=document.getElementById('final-sel-year');
+  const fmEl=document.getElementById('final-sel-month');
+  if (fyEl && !fyEl.options.length) initFinalSelectors();
+  const y = parseInt((fyEl&&fyEl.value) ? fyEl.value : document.getElementById('sel-year').value);
+  const m = parseInt((fmEl&&fmEl.value) ? fmEl.value : document.getElementById('sel-month').value);
+  if(!y||!m) return;
+
+  // อัปเดต change count
+  const cc=document.getElementById('final-change-count');
+  if(cc) cc.textContent=Object.keys(finalAssignments).length;
+
+  // ตารางเวรเดิม (getShift ปกติ)
+  buildCalTable('orig-cal-table', getShift, y, m, null);
+
+  // สร้าง changedMap: เซลล์ที่ shift ต่างจากเดิม
+  rebuildSwapOverrides();
+  const changedMap = new Map();
+  const dIM = new Date(y,m,0).getDate();
+  PERSONS.forEach(p => {
+    for(let d=1; d<=dIM; d++) {
+      const orig = getShift(p,y,m,d);
+      const fin  = computeFinalShift(p,y,m,d);
+      const dk   = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const isAbsent = swapOverrides[`${dk}_${p.id}`]==='X';
+      if (!isAbsent && orig !== fin) changedMap.set(`${p.id}_${d}`, true);
+    }
+  });
+
+  // ตารางเวรล่าสุด (computeFinalShift) + changedMap
+  buildCalTable('final-cal-table', computeFinalShift, y, m, changedMap);
+}
+
+
+
+function toggleAssign(dk, absentId, subShift, subId) {
+  const key=`${dk}_${absentId}_${subShift}`;
+  if(finalAssignments[key]&&finalAssignments[key].subId===subId) {
+    delete finalAssignments[key];
+    showToast('ยกเลิกการเลือกผู้แทน','ok');
+  } else {
+    finalAssignments[key]={subId, subShift};
+    const sub=PERSONS.find(p=>p.id===subId);
+    showToast(`เลือก ${sub?sub.short:subId} เป็นผู้แทน ✓`,'ok');
+  }
+  renderSwapResult();   // re-render swap page (จะ reset swapOverrides)
+  rebuildSwapOverrides(); // rebuild ก่อน renderFinal
+  renderFinal();
+  saveToLS();
+}
+
+function finalPrevMonth(){
+  const ym=document.getElementById('final-sel-month'),yy=document.getElementById('final-sel-year');
+  let mv=parseInt(ym.value),yv=parseInt(yy.value);
+  mv--;if(mv<1){mv=12;yv--;} ym.value=mv;yy.value=yv;renderFinal();
+}
+function finalNextMonth(){
+  const ym=document.getElementById('final-sel-month'),yy=document.getElementById('final-sel-year');
+  let mv=parseInt(ym.value),yv=parseInt(yy.value);
+  mv++;if(mv>12){mv=1;yv++;} ym.value=mv;yy.value=yv;renderFinal();
+}
+function resetFinal(){
+  finalAssignments={};
+  renderSwapResult();
+  rebuildSwapOverrides();
+  renderFinal();
+  saveToLS();
+  showToast('Reset ตารางเวรล่าสุดแล้ว ✓','ok');
+}
+
+function exportFinalExcel() {
+  const fyEl=document.getElementById('final-sel-year');
+  const fmEl=document.getElementById('final-sel-month');
+  // อ่าน y, m จาก final selector โดยตรง ส่งเข้า doExport เลย ไม่ต้อง sync selector
+  const y = parseInt((fyEl&&fyEl.value) ? fyEl.value : document.getElementById('sel-year').value);
+  const m = parseInt((fmEl&&fmEl.value) ? fmEl.value : document.getElementById('sel-month').value);
+  rebuildSwapOverrides();
+  if (typeof JSZip === 'undefined') {
+    showToast('กำลังโหลด...','ok');
+    const sc=document.createElement('script');
+    sc.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+    sc.onload=()=>doExport(computeFinalShift, y, m);
+    document.head.appendChild(sc);
+  } else {
+    doExport(computeFinalShift, y, m);
+  }
+}
+
+// ========== INIT ==========
+loadFromLS();
+initSelects();
+initFinalSelectors(); // populate final selectors ไว้ก่อน
+render();
+setTimeout(() => {
+  const hasData = swapRules.length > 0 || Object.keys(finalAssignments).length > 0;
+  if (hasData)
+    showToast(`โหลดข้อมูลที่บันทึกไว้: ${swapRules.length} เงื่อนไข, ${Object.keys(finalAssignments).length} มอบหมาย ✓`,'ok');
+}, 500);
+
+
+
+
+// ========== FINAL SCHEDULE PAGE ==========
+
+function buildCalTable(tableId, shiftFn, y, m, changedMap) {
+  // changedMap: Map of 'pid_d' → true (เซลล์ที่เปลี่ยนแปลง)
+  const table = document.getElementById(tableId);
+  if (!table) return;
+  const daysInMonth = new Date(y, m, 0).getDate();
+  const DOW_S = ['อา','จ','อ','พ','พฤ','ศ','ส'];
+
+  let html = '<thead><tr><th>ชื่อ</th>';
+  for (let d=1; d<=daysInMonth; d++) {
+    const hol=isHoliday(y,m,d), dw=getDOW(y,m,d);
+    const bg = hol ? 'background:rgba(251,191,36,0.18);color:var(--amber)' : '';
+    html += `<th style="${bg}">${d}<br><span style="font-size:9px">${DOW_S[dw]}</span></th>`;
+  }
+  html += '</tr></thead><tbody>';
+
+  PERSONS.forEach(p => {
+    html += `<tr><td class="person-cell" style="border-left:3px solid ${p.color}">${p.short}</td>`;
+    for (let d=1; d<=daysInMonth; d++) {
+      const hol = isHoliday(y,m,d);
+      const s = shiftFn(p, y, m, d);
+      const dk = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const isAbsent = changedMap && swapOverrides[`${dk}_${p.id}`]==='X';
+      const isChanged = changedMap && changedMap.has(`${p.id}_${d}`);
+      let bg = hol ? 'background:rgba(251,146,60,0.08)' : '';
+      if (isAbsent) bg = 'background:rgba(248,113,113,0.12)';
+      else if (isChanged) bg = 'background:rgba(79,142,247,0.10)';
+      // ถ้าเซลล์ถูกเปลี่ยน → badge สีแดง
+      let cellBadge = badge(s);
+      if (isChanged && !isAbsent) {
+        // ตัวหนังสือสีแดง
+        cellBadge = cellBadge.replace(/style="/, 'style="color:#ef4444!important;border-color:#ef4444!important;');
+      }
+      const tdClass = (isChanged && !isAbsent) ? ' class="cell-changed"' : '';
+      html += `<td${tdClass} style="${bg}">${cellBadge}</td>`;
+    }
+    html += '</tr>';
+  });
+
+  // sum rows
+  ['d','c','b'].forEach(type => {
+    const lbl={'d':'ด','c':'ช','b':'บ'}[type];
+    html += `<tr class="sum-row"><td style="font-size:10px;color:var(--text3)">${lbl}</td>`;
+    for (let d=1; d<=daysInMonth; d++) {
+      const hol=isHoliday(y,m,d); let cnt=0;
+      PERSONS.forEach(p=>{
+        const s=shiftFn(p,y,m,d);
+        if(type==='d'&&(s==='d'||s==='dc'))cnt++;
+        if(type==='c'&&(s==='c'||s==='dc'||s==='cb'))cnt++;
+        if(type==='b'&&(s==='b'||s==='cb'))cnt++;
+      });
+      const need=type==='c'?(hol?1:4):1, ok=cnt>=need;
+      const bg=hol?'background:rgba(251,146,60,0.08)':'';
+      html += `<td style="${bg};font-size:10px;font-weight:600;color:${ok?'var(--green)':'var(--red)'}">${cnt}</td>`;
+    }
+    html += '</tr>';
+  });
+  html += '</tbody>';
+  table.innerHTML = html;
+}
+
+function computeFinalShift(person, y, m, d) {
+  // คนที่ลา: คืน X เว้นแต่มีกะที่รับมอบหมาย
+  const dk = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+  const isAbsent = swapOverrides[`${dk}_${person.id}`] === 'X';
+
+  // หากะที่รับมอบหมายให้ person นี้
+  const added = [];
+  Object.entries(finalAssignments).forEach(([key, val]) => {
+    if (!key.startsWith(dk + '_')) return;
+    if (val.subId !== person.id) return;
+    const realShift = val.subShift === 'dc+' ? 'dc'
+                    : val.subShift === 'cb+' ? 'cb' : val.subShift;
+    added.push(realShift);
+  });
+
+  if (isAbsent) {
+    if (!added.length) return 'X';
+  } else {
+    if (!added.length) return getShiftWithOverride(person, y, m, d);
+  }
+
+  // merge base + added
+  const base = isAbsent ? [] : [getShiftWithOverride(person, y, m, d)];
+  const allS = [...base.filter(s=>s&&s!=='X'), ...added];
+  if (!allS.length) return 'X';
+
+  const starts = allS.map(s=>SHIFT_START[s]).filter(x=>x!=null);
+  const ends   = allS.map(s=>SHIFT_END[s]).filter(x=>x!=null);
+  if (!starts.length) return allS[0];
+
+  const mn=Math.min(...starts), mx=Math.max(...ends);
+  if(mn===0  && mx===8)  return 'd';
+  if(mn===8  && mx===16) return 'c';
+  if(mn===16 && mx===24) return 'b';
+  if(mn===0  && mx===16) return 'dc';
+  if(mn===8  && mx===24) return 'cb';
+  return allS[0];
+}
+
+function rebuildSwapOverrides() {
+  swapOverrides = {};
+  swapRules.forEach(rule => {
+    const cur=new Date(rule.dateFrom), end2=new Date(rule.dateTo);
+    while (cur<=end2) {
+      const y=cur.getFullYear(),m=cur.getMonth()+1,d=cur.getDate();
+      swapOverrides[`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}_${rule.personId}`]='X';
+      cur.setDate(cur.getDate()+1);
+    }
+  });
+}
+
+function initFinalSelectors() {
+  const fy=document.getElementById('final-sel-year');
+  const fm=document.getElementById('final-sel-month');
+  if (fy && !fy.options.length) {
+    [2025,2026,2027,2028].forEach(yr=>{
+      const o=document.createElement('option');
+      o.value=yr; o.textContent=`${yr+543} (${yr})`;
+      if(yr===parseInt(document.getElementById('sel-year').value)) o.selected=true;
+      fy.appendChild(o);
+    });
+  } else if(fy) fy.value=document.getElementById('sel-year').value;
+  if (fm && !fm.options.length) {
+    MONTH_FULL.slice(1).forEach((name,i)=>{
+      const o=document.createElement('option');
+      o.value=i+1; o.textContent=name;
+      if(i+1===parseInt(document.getElementById('sel-month').value)) o.selected=true;
+      fm.appendChild(o);
+    });
+  } else if(fm) fm.value=document.getElementById('sel-month').value;
+}
+
+function initFinalPage() {
+  initFinalSelectors();
+  // legend
+  ['orig-person-legend','final-person-legend'].forEach(legId=>{
+    const leg=document.getElementById(legId);
+    if(leg&&!leg.innerHTML)
+      leg.innerHTML=PERSONS.map(p=>`<span class="person-badge" style="border-color:${p.color}">
+        <span style="background:${p.color}" class="person-dot"></span>${p.name}</span>`).join('');
+  });
+  renderFinal();
+}
+
+function renderFinal() {
+  // ถ้า final selector ยังไม่มี options → init ก่อน
+  const fyEl=document.getElementById('final-sel-year');
+  const fmEl=document.getElementById('final-sel-month');
+  if (fyEl && !fyEl.options.length) initFinalSelectors();
+  const y = parseInt((fyEl&&fyEl.value) ? fyEl.value : document.getElementById('sel-year').value);
+  const m = parseInt((fmEl&&fmEl.value) ? fmEl.value : document.getElementById('sel-month').value);
+  if(!y||!m) return;
+
+  // อัปเดต change count
+  const cc=document.getElementById('final-change-count');
+  if(cc) cc.textContent=Object.keys(finalAssignments).length;
+
+  // ตารางเวรเดิม (getShift ปกติ)
+  buildCalTable('orig-cal-table', getShift, y, m, null);
+
+  // สร้าง changedMap: เซลล์ที่ shift ต่างจากเดิม
+  rebuildSwapOverrides();
+  const changedMap = new Map();
+  const dIM = new Date(y,m,0).getDate();
+  PERSONS.forEach(p => {
+    for(let d=1; d<=dIM; d++) {
+      const orig = getShift(p,y,m,d);
+      const fin  = computeFinalShift(p,y,m,d);
+      const dk   = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const isAbsent = swapOverrides[`${dk}_${p.id}`]==='X';
+      if (!isAbsent && orig !== fin) changedMap.set(`${p.id}_${d}`, true);
+    }
+  });
+
+  // ตารางเวรล่าสุด (computeFinalShift) + changedMap
+  buildCalTable('final-cal-table', computeFinalShift, y, m, changedMap);
+}
+
+function highlightDiff(y, m) {
+  const origTable=document.getElementById('orig-cal-table');
+  const finalTable=document.getElementById('final-cal-table');
+  if(!origTable||!finalTable) return;
+  const daysInMonth=new Date(y,m,0).getDate();
+
+  PERSONS.forEach((p, pi) => {
+    for(let d=1; d<=daysInMonth; d++){
+      const dk=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const origS=getShift(p,y,m,d);
+      const finalS=computeFinalShift(p,y,m,d);
+      const changed=(origS!==finalS);
+      const isAbsent=swapOverrides[`${dk}_${p.id}`]==='X';
+
+      // row pi+1 (skip header), col d+1 (skip name col)
+      const origRow=origTable.querySelector('tbody')?.rows[pi];
+      const finalRow=finalTable.querySelector('tbody')?.rows[pi];
+      if(!origRow||!finalRow) continue;
+      const origCell=origRow.cells[d];
+      const finalCell=finalRow.cells[d];
+      if(!origCell||!finalCell) continue;
+
+      if(isAbsent) {
+        origCell.style.background='rgba(248,113,113,0.18)';
+        finalCell.style.background='rgba(248,113,113,0.10)';
+      } else if(changed) {
+        finalCell.style.background='rgba(79,142,247,0.18)';
+      }
+    }
+  });
+}
+
+function toggleAssign(dk, absentId, subShift, subId) {
+  const key=`${dk}_${absentId}_${subShift}`;
+  if(finalAssignments[key]&&finalAssignments[key].subId===subId) {
+    delete finalAssignments[key];
+    showToast('ยกเลิกการเลือกผู้แทน','ok');
+  } else {
+    finalAssignments[key]={subId, subShift};
+    const sub=PERSONS.find(p=>p.id===subId);
+    showToast(`เลือก ${sub?sub.short:subId} เป็นผู้แทน ✓`,'ok');
+  }
+  renderSwapResult();   // re-render swap page (จะ reset swapOverrides)
+  rebuildSwapOverrides(); // rebuild ก่อน renderFinal
+  renderFinal();
+  saveToLS();
+}
+
+function finalPrevMonth(){
+  const ym=document.getElementById('final-sel-month'),yy=document.getElementById('final-sel-year');
+  let mv=parseInt(ym.value),yv=parseInt(yy.value);
+  mv--;if(mv<1){mv=12;yv--;} ym.value=mv;yy.value=yv;renderFinal();
+}
+function finalNextMonth(){
+  const ym=document.getElementById('final-sel-month'),yy=document.getElementById('final-sel-year');
+  let mv=parseInt(ym.value),yv=parseInt(yy.value);
+  mv++;if(mv>12){mv=1;yv++;} ym.value=mv;yy.value=yv;renderFinal();
+}
+function resetFinal(){
+  finalAssignments={};
+  renderSwapResult();
+  rebuildSwapOverrides();
+  renderFinal();
+  saveToLS();
+  showToast('Reset ตารางเวรล่าสุดแล้ว ✓','ok');
+}
+
+function exportFinalExcel() {
+  const fyEl=document.getElementById('final-sel-year');
+  const fmEl=document.getElementById('final-sel-month');
+  // อ่าน y, m จาก final selector โดยตรง ส่งเข้า doExport เลย ไม่ต้อง sync selector
+  const y = parseInt((fyEl&&fyEl.value) ? fyEl.value : document.getElementById('sel-year').value);
+  const m = parseInt((fmEl&&fmEl.value) ? fmEl.value : document.getElementById('sel-month').value);
+  rebuildSwapOverrides();
+  if (typeof JSZip === 'undefined') {
+    showToast('กำลังโหลด...','ok');
+    const sc=document.createElement('script');
+    sc.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+    sc.onload=()=>doExport(computeFinalShift, y, m);
+    document.head.appendChild(sc);
+  } else {
+    doExport(computeFinalShift, y, m);
+  }
+}
+
+// ========== INIT ==========
+loadFromLS();
+initSelects();
+initFinalSelectors(); // populate final selectors ไว้ก่อน
+render();
+setTimeout(() => {
+  const hasData = swapRules.length > 0 || Object.keys(finalAssignments).length > 0;
+  if (hasData)
+    showToast(`โหลดข้อมูลที่บันทึกไว้: ${swapRules.length} เงื่อนไข, ${Object.keys(finalAssignments).length} มอบหมาย ✓`,'ok');
+}, 500);
+
+</script>
+</body>
+</html>
